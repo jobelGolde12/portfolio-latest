@@ -44,7 +44,7 @@ export default function CommandPalette({ open, onClose }: CommandPaletteProps) {
       { id: 'blog', label: 'Visit the blog', category: 'Sections', action: () => { window.open('/blog', '_self'); onClose(); } },
 
       // Projects
-      { id: 'proj-profanity', label: 'Profanity Detection API', category: 'Projects', action: () => { window.open('https://filipino-profanity-api-latest.vercel.app/', '_blank'); onClose(); } },
+      { id: 'proj-profanity', label: 'Profanity Detection API', category: 'Projects', action: () => { window.open('https://filipino-profanity-api-latest.vercel.app/docs', '_blank'); onClose(); } },
       { id: 'proj-lost', label: 'Lost and Found System', category: 'Projects', action: () => { window.open('https://github.com/jobelGolde12/bulan_lost_and_found3.git', '_blank'); onClose(); } },
       { id: 'proj-damayan', label: 'Protec Damayan', category: 'Projects', action: () => { window.open('https://github.com/jobelGolde12/damayan.git', '_blank'); onClose(); } },
       { id: 'proj-portal', label: 'School Portal', category: 'Projects', action: () => { window.open('https://github.com/jobelGolde12/school_portal.git', '_blank'); onClose(); } },

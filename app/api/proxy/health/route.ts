@@ -14,6 +14,7 @@ const ALLOWED_HOSTS = [
   { hostname: 'convert-py.vercel.app', label: 'Convert' },
   { hostname: 'companion-hike.onrender.com', label: 'TrailMates' },
   { hostname: 'filipino-profanity-api-latest.vercel.app', label: 'Profanity API' },
+  { hostname: 'smartpreach.vercel.app', label: 'Smart Preach' },
 ];
 
 interface SiteStatus {

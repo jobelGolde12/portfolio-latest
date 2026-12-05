@@ -20,6 +20,16 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    slug: 'smart-preach',
+    title: 'Smart Preach',
+    tagline: 'Instant Bible verses for live preaching',
+    description:
+      'Instant Bible verse search and display for live church preaching. Pastors type a keyword or reference — the verse appears immediately, presentation-ready for the congregation.',
+    image: null,
+    links: { demo: 'https://smartpreach.vercel.app/' },
+    embeddable: true,
+  },
+  {
     slug: 'profanity-detection-api',
     title: 'Profanity Detection API',
     tagline: 'Filipino-language moderation as a REST API',
@@ -27,7 +37,7 @@ export const projects: Project[] = [
       'Content moderation built for Filipino speech — catches Tagalog and regional profanity that generic filters miss, served over clean JSON endpoints. Deployed publicly and in use by external services.',
     image: '/images/project_profanity_api.webp',
     links: {
-      demo: 'https://filipino-profanity-api-latest.vercel.app/',
+      demo: 'https://filipino-profanity-api-latest.vercel.app/docs',
       repo: 'https://github.com/jobelGolde12/profanity_api.git',
     },
     embeddable: true,

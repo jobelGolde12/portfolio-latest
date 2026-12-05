@@ -25,6 +25,7 @@ const ALLOWED_HOSTS = [
   'convert-py.vercel.app',
   'companion-hike.onrender.com',
   'filipino-profanity-api-latest.vercel.app',
+  'smartpreach.vercel.app',
 ];
 
 /* ─── Rate limiter (in-memory, per-IP) ──────────────────── */

@@ -18,7 +18,17 @@ test.describe('Portfolio smoke tests', () => {
     await page.goto('/');
 
     const section = page.locator('#projects');
-    await expect(section.getByRole('heading', { level: 3 })).toHaveCount(5);
+    await expect(section.getByRole('heading', { level: 3 })).toHaveCount(6);
+
+    // Smart Preach is the topmost card and has an exact description.
+    await expect(
+      section.getByRole('heading', { level: 3, name: 'Smart Preach' }),
+    ).toBeVisible();
+    await expect(
+      section.getByText(
+        'Instant Bible verse search and display for live church preaching. Pastors type a keyword or reference — the verse appears immediately, presentation-ready for the congregation.',
+      ),
+    ).toBeVisible();
 
     // Corrected positioning
     // Suitora — temporarily hidden; restore alongside its data entry in
@@ -28,26 +38,40 @@ test.describe('Portfolio smoke tests', () => {
     // ).toBeVisible();
     await expect(section.getByText(/decision & action clarity tool/i)).toBeVisible();
 
-    // CTAs: four live demos, one repo-primary card, one repo-secondary link
-    await expect(section.getByRole('link', { name: 'Live demo' })).toHaveCount(4);
+    // CTAs: five live demos, one repo-primary card, one repo-secondary link
+    await expect(section.getByRole('link', { name: 'Live demo' })).toHaveCount(5);
     await expect(section.getByRole('link', { name: 'View source' })).toHaveCount(1);
     await expect(section.getByRole('link', { name: 'Source ↗' })).toHaveCount(1);
+
+    // The first Live demo link is Smart Preach and points at smartpreach.vercel.app
+    const smartPreachLiveDemo = section
+      .locator('article')
+      .first()
+      .getByRole('link', { name: 'Live demo' });
+    await expect(smartPreachLiveDemo).toHaveAttribute(
+      'href',
+      'https://smartpreach.vercel.app/',
+    );
 
     // Embeddable projects render their deployed site in-place (live-first,
     // mounted when scrolled near). Non-embeddable ones keep plain imagery.
     await page.locator('#projects article').nth(0).scrollIntoViewIfNeeded();
     await expect(
-      section.locator('iframe[title="Profanity Detection API — live site"]'),
+      section.locator('iframe[title="Smart Preach — live site"]'),
     ).toBeAttached({ timeout: 10_000 });
     await page.locator('#projects article').nth(1).scrollIntoViewIfNeeded();
     await expect(
-      section.locator('iframe[title="TrailMates — live site"]'),
+      section.locator('iframe[title="Profanity Detection API — live site"]'),
     ).toBeAttached({ timeout: 10_000 });
     await page.locator('#projects article').nth(2).scrollIntoViewIfNeeded();
     await expect(
-      section.locator('iframe[title="TaskMind — live site"]'),
+      section.locator('iframe[title="TrailMates — live site"]'),
     ).toBeAttached({ timeout: 10_000 });
     await page.locator('#projects article').nth(3).scrollIntoViewIfNeeded();
+    await expect(
+      section.locator('iframe[title="TaskMind — live site"]'),
+    ).toBeAttached({ timeout: 10_000 });
+    await page.locator('#projects article').nth(4).scrollIntoViewIfNeeded();
     await expect(
       section.locator('iframe[title="Convert — live site"]'),
     ).toBeAttached({ timeout: 10_000 });
