@@ -13,7 +13,7 @@ function ProjectRow({
 }) {
   const mediaFirst = index % 2 === 0;
   const primary = project.links.demo
-    ? { href: project.links.demo, label: 'Live demo' }
+    ? { href: project.links.demo, label: 'View website' }
     : { href: project.links.repo!, label: 'View source' };
   const secondary = project.links.demo
     ? project.links.repo && { href: project.links.repo, label: 'Source' }

@@ -26,11 +26,12 @@ const ALLOWED_HOSTS = [
   'companion-hike.onrender.com',
   'filipino-profanity-api-latest.vercel.app',
   'smartpreach.vercel.app',
+  'cms-lilac-rho-30.vercel.app',
 ];
 
 /* ─── Rate limiter (in-memory, per-IP) ──────────────────── */
 
-const RATE_LIMIT = 60; // requests
+const RATE_LIMIT = 300; // requests per minute per IP
 const RATE_WINDOW_MS = 60_000; // 1 minute
 
 const hits = new Map<string, number[]>();

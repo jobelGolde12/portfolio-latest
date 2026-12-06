@@ -29,19 +29,6 @@ export const projects: Project[] = [
     links: { demo: 'https://smartpreach.vercel.app/' },
     embeddable: true,
   },
-  {
-    slug: 'profanity-detection-api',
-    title: 'Profanity Detection API',
-    tagline: 'Filipino-language moderation as a REST API',
-    description:
-      'Content moderation built for Filipino speech — catches Tagalog and regional profanity that generic filters miss, served over clean JSON endpoints. Deployed publicly and in use by external services.',
-    image: '/images/project_profanity_api.webp',
-    links: {
-      demo: 'https://filipino-profanity-api-latest.vercel.app/docs',
-      repo: 'https://github.com/jobelGolde12/profanity_api.git',
-    },
-    embeddable: true,
-  },
   // Suitora — temporarily removed from Projects section; uncomment to restore.
   // {
   //   slug: 'suitora',
@@ -90,5 +77,28 @@ export const projects: Project[] = [
       "Filipino for “connection” — an open-source community platform that gives local groups a simple digital space around shared interests and needs. Full-stack architecture practiced in public.",
     image: '/images/project_dugtong.webp',
     links: { repo: 'https://github.com/jobelGolde12/DUGTONG' },
+  },
+  {
+    slug: 'profanity-detection-api',
+    title: 'Profanity Detection API',
+    tagline: 'Filipino-language moderation as a REST API',
+    description:
+      'Content moderation built for Filipino speech — catches Tagalog and regional profanity that generic filters miss, served over clean JSON endpoints. Deployed publicly and in use by external services.',
+    image: '/images/project_profanity_api.webp',
+    links: {
+      demo: 'https://filipino-profanity-api-latest.vercel.app/docs',
+      repo: 'https://github.com/jobelGolde12/filipino_profanity_api_latest',
+    },
+    embeddable: false,
+  },
+  {
+    slug: 'records-management',
+    title: 'Records Management System',
+    tagline: 'School governance & learner records',
+    description:
+      'Purpose-built for school governance — the single source of truth for learner records in Sta. Magdalena, supporting evidence-based teaching, guidance, and reporting for Grades 7–10.',
+    image: null,
+    links: { demo: 'https://cms-lilac-rho-30.vercel.app/' },
+    embeddable: true,
   },
 ];

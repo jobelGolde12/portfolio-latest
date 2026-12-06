@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ExternalLink } from 'lucide-react';
 import type { Project } from '@/data/projects';
@@ -8,6 +8,9 @@ import type { Project } from '@/data/projects';
 type Status = 'idle' | 'loading' | 'ready' | 'slow' | 'failed';
 
 const SLOW_TIMEOUT_MS = 15000;
+
+/* Text that identifies the portfolio's own 404 page inside a proxied iframe */
+const PORTFOLIO_404_TEXT = 'Nothing here.';
 
 /**
  * Card media block — live-first.
@@ -54,6 +57,25 @@ export function ProjectPreview({ project }: { project: Project }) {
     return () => clearTimeout(t);
   }, [inView]);
 
+  /* Detect if the iframe loaded the portfolio's own 404 page (e.g. navigation
+     inside the iframe hit a portfolio route instead of the upstream site). If so,
+     treat it as a failed embed and show the "View website" fallback. */
+  const handleIframeLoad = useCallback((event: React.SyntheticEvent<HTMLIFrameElement>) => {
+    try {
+      const iframeDoc = (event.currentTarget as HTMLIFrameElement).contentDocument;
+      if (!iframeDoc) return;
+      if (iframeDoc.body && iframeDoc.body.textContent.includes(PORTFOLIO_404_TEXT)) {
+        setStatus('failed');
+        return;
+      }
+    } catch (e) {
+      // Cross-origin or sandbox blocked — conservatively treat as failed
+      setStatus('failed');
+      return;
+    }
+    setStatus('ready');
+  }, [PORTFOLIO_404_TEXT]);
+
   /* Static media — projects that cannot be framed / have no deployment */
   if (!canEmbed) {
     return (
@@ -76,7 +98,7 @@ export function ProjectPreview({ project }: { project: Project }) {
               <span className="font-display text-xl font-light tracking-tight text-text-primary">
                 {project.title}
               </span>
-              <span className="text-xs text-text-tertiary">No preview available</span>
+              <span className="text-xs text-text-tertiary">View website</span>
               {project.links.demo && (
                 <a
                   href={project.links.demo}
@@ -84,7 +106,7 @@ export function ProjectPreview({ project }: { project: Project }) {
                   rel="noopener noreferrer"
                   className="mt-2 inline-flex items-center gap-1.5 rounded-sm bg-ink px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-black"
                 >
-                  Open live site
+                  View website
                   <ExternalLink className="h-3 w-3" aria-hidden />
                 </a>
               )}
@@ -117,7 +139,7 @@ export function ProjectPreview({ project }: { project: Project }) {
               <span className="font-display text-xl font-light tracking-tight text-text-primary">
                 {project.title}
               </span>
-              <span className="text-xs text-text-tertiary">Live preview unavailable</span>
+              <span className="text-xs text-text-tertiary">View website</span>
               {project.links.demo && (
                 <a
                   href={project.links.demo}
@@ -125,7 +147,7 @@ export function ProjectPreview({ project }: { project: Project }) {
                   rel="noopener noreferrer"
                   className="mt-2 inline-flex items-center gap-1.5 rounded-sm bg-ink px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-black"
                 >
-                  Open live site
+                  View website
                   <ExternalLink className="h-3 w-3" aria-hidden />
                 </a>
               )}
@@ -151,7 +173,7 @@ export function ProjectPreview({ project }: { project: Project }) {
             <iframe
               src={`/api/proxy?url=${encodeURIComponent(project.links.demo!)}`}
               title={`${project.title} — live site`}
-              onLoad={() => setStatus('ready')}
+              onLoad={handleIframeLoad}
               onError={() => setStatus('failed')}
               referrerPolicy="no-referrer"
               sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
