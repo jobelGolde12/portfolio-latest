@@ -1,6 +1,9 @@
-import { ArrowUpRight } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ProjectPreview } from '@/components/ProjectPreview';
 import { projects, type Project } from '@/data/projects';
+import { themes } from '@/data/themes';
 
 /* ─── Project row — editorial alternating layout ───────── */
 
@@ -111,6 +114,47 @@ export default function Projects() {
           {projects.map((project, i) => (
             <ProjectRow key={project.slug} project={project} index={i} />
           ))}
+
+          {/* Themes — link to the themes page at the bottom of Projects */}
+          <Link
+            href="/themes"
+            className="
+              group grid gap-x-12 gap-y-6 py-10 md:py-14 lg:grid-cols-12 lg:items-center
+              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink
+            "
+          >
+            <div className="lg:col-span-7">
+              <div className="relative overflow-hidden rounded-sm border border-border-subtle bg-bg-surface">
+                <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
+                  <Image
+                    src={themes[0].image}
+                    alt={`${themes[0].name} — theme preview`}
+                    fill
+                    sizes="(max-width: 1024px) 92vw, 720px"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.015]"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <p className="editorial-label mb-3">Design work</p>
+              <h3 className="font-display text-2xl font-light tracking-[-0.02em] text-text-primary md:text-3xl">
+                Themes
+              </h3>
+              <p className="mt-4 max-w-md text-sm leading-[1.75] text-text-secondary">
+                Website themes I designed and deployed. Open the page to see the
+                theme details and visit the live site.
+              </p>
+              <span className="editorial-link mt-6 inline-flex text-sm font-medium text-text-primary">
+                Explore themes
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                  aria-hidden
+                />
+              </span>
+            </div>
+          </Link>
         </div>
       </div>
     </section>

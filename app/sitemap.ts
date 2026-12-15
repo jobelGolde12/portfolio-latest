@@ -19,6 +19,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 1.0,
     },
+    {
+      url: `${baseUrl}/themes`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
     // Blog posts — dates are pinned to the post date so the sitemap stays stable.
     ...posts.map((post) => ({
       url: `${baseUrl}/blog/${post.slug}`,

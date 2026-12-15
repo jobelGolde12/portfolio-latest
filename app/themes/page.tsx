@@ -1,0 +1,114 @@
+import type { Metadata } from 'next';
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { themes } from '@/data/themes';
+
+export const metadata: Metadata = {
+  title: 'Themes',
+  description:
+    'Website themes I designed and deployed — short details and links to each live site.',
+};
+
+export default function ThemesPage() {
+  return (
+    <div className="mx-auto max-w-[1280px] px-5 pb-24 pt-28 sm:px-8 sm:pt-32 lg:px-12">
+      {/* Back */}
+      <Link
+        href="/#projects"
+        className="editorial-label inline-flex min-h-11 items-center gap-2 rounded-sm transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+        All projects
+      </Link>
+
+      {/* Header */}
+      <div className="mb-12 mt-6 md:mb-16">
+        <p className="editorial-label">Design work</p>
+        <h1
+          className="mt-4 font-display font-light leading-[1.05] tracking-[-0.03em] text-text-primary"
+          style={{ fontSize: 'var(--text-display)' }}
+        >
+          Themes<span aria-hidden>.</span>
+        </h1>
+        <p className="mt-6 max-w-lg text-sm leading-[1.7] text-text-secondary">
+          Website themes I designed and deployed. Each one is live — open it and
+          look around.
+        </p>
+      </div>
+
+      {/* Theme list */}
+      <div className="border-t border-border-subtle">
+        {themes.map((theme) => (
+          <article
+            key={theme.slug}
+            className="grid gap-x-12 gap-y-8 border-b border-border-subtle py-10 md:py-14 lg:grid-cols-12 lg:items-center"
+          >
+            <div className="lg:col-span-7">
+              <a
+                href={theme.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group block overflow-hidden rounded-sm border border-border-subtle bg-bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+                aria-label={`Open ${theme.name} live website (opens in new tab)`}
+              >
+                <div className="relative aspect-video w-full">
+                  <Image
+                    src={theme.image}
+                    alt={`${theme.name} — theme preview`}
+                    fill
+                    sizes="(max-width: 1024px) 92vw, 720px"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.015]"
+                  />
+                </div>
+              </a>
+            </div>
+
+            <div className="lg:col-span-5">
+              <p className="editorial-label mb-3">{theme.kind}</p>
+              <h2 className="font-display text-2xl font-light tracking-[-0.02em] text-text-primary md:text-3xl">
+                {theme.name}
+              </h2>
+              <p className="mt-4 max-w-md text-sm leading-[1.75] text-text-secondary">
+                {theme.description}
+              </p>
+
+              <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Built with">
+                {theme.tags.map((tag) => (
+                  <li
+                    key={tag}
+                    className="rounded-sm border border-border-subtle bg-bg-surface px-2 py-0.5 font-mono text-[11px] text-text-secondary"
+                  >
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <a
+                  href={theme.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-sm bg-ink px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+                >
+                  Visit live website
+                  <ArrowUpRight className="h-4 w-4" aria-hidden />
+                </a>
+                {theme.repoUrl && (
+                  <a
+                    href={theme.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="editorial-link text-sm text-text-secondary underline decoration-border-strong underline-offset-4 hover:text-text-primary hover:decoration-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+                  >
+                    View source ↗
+                  </a>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
