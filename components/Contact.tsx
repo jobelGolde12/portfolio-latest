@@ -1,24 +1,23 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Mail, MapPin, CheckCircle, ArrowUpRight, Copy, Check, FileDown } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
+import { SectionHeading } from '@/components/ui/SectionHeading';
 import { SOCIAL_ICONS } from './Icons';
 import { SOCIAL_LINKS } from '@/lib/seo';
+import { DURATION, EASE_OUT } from '@/lib/motion';
 
 /* ─── Data ─────────────────────────────────────────── */
 
+const EMAIL = 'jobelgolde45@gmail.com';
+
 const contactInfo = [
-  {
-    icon: Mail,
-    label: 'Email',
-    value: 'jobelgolde45@gmail.com',
-    href: 'mailto:jobelgolde45@gmail.com',
-  },
+  { icon: Mail, label: 'Email', value: EMAIL, href: `mailto:${EMAIL}` },
   {
     icon: MapPin,
     label: 'Location',
@@ -28,38 +27,79 @@ const contactInfo = [
 ];
 
 type FormStatus = 'idle' | 'submitting' | 'success' | 'error';
+type FieldName = 'name' | 'email' | 'message';
+type FieldErrors = Partial<Record<FieldName, string>>;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Plain-language checks so people see the problem before sending. */
+function validateField(name: FieldName, value: string): string | undefined {
+  const trimmed = value.trim();
+  if (name === 'name') {
+    if (!trimmed) return 'Please add your name.';
+    if (trimmed.length < 2) return 'That name looks too short.';
+  }
+  if (name === 'email') {
+    if (!trimmed) return 'Please add your email so I can reply.';
+    if (!EMAIL_PATTERN.test(trimmed)) return 'This email address is missing something.';
+  }
+  if (name === 'message') {
+    if (!trimmed) return 'Please write a message.';
+    if (trimmed.length < 10) return 'A sentence or two helps me answer well.';
+  }
+  return undefined;
+}
 
 export default function Contact() {
-  const formRef = useRef<HTMLFormElement>(null);
   const [copied, setCopied] = useState(false);
-
-  const [formState, setFormState] = useState({
+  const [formState, setFormState] = useState<Record<FieldName, string>>({
     name: '',
     email: '',
     message: '',
   });
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<FormStatus>('idle');
+  const reduceMotion = useReducedMotion();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormState((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    setFormState((prev) => ({ ...prev, [name]: value }));
+    setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
     if (status === 'error') setStatus('idle');
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFieldErrors((prev) => ({ ...prev, [name]: validateField(name as FieldName, value) }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    const errors: FieldErrors = {
+      name: validateField('name', formState.name),
+      email: validateField('email', formState.email),
+      message: validateField('message', formState.message),
+    };
+    const hasErrors = Object.values(errors).some(Boolean);
+    setFieldErrors(errors);
+    if (hasErrors) {
+      setStatus('idle');
+      return;
+    }
+
     setStatus('submitting');
 
     try {
       const response = await fetch('https://formspree.io/f/xkodwqyj', {
         method: 'POST',
-        body: new FormData(e.target as HTMLFormElement),
+        body: new FormData(e.currentTarget),
         headers: { Accept: 'application/json' },
       });
 
       if (response.ok) {
         setStatus('success');
         setFormState({ name: '', email: '', message: '' });
-        setTimeout(() => setStatus('idle'), 6000);
       } else {
         setStatus('error');
       }
@@ -69,7 +109,7 @@ export default function Contact() {
   };
 
   const copyEmail = async () => {
-    await navigator.clipboard.writeText('jobelgolde45@gmail.com');
+    await navigator.clipboard.writeText(EMAIL);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -77,31 +117,18 @@ export default function Contact() {
   return (
     <section id="contact" aria-labelledby="contact-heading" className="py-24 md:py-32">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
-        {/* Header */}
-        <div className="mb-12 grid gap-6 md:mb-16 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <p className="editorial-label">Get in touch</p>
-          </div>
-          <div className="lg:col-span-8">
-            <h2
-              id="contact-heading"
-              className="font-display text-[clamp(1.75rem,3.2vw,2.75rem)] font-light leading-[1.08] tracking-[-0.03em] text-text-primary"
-            >
-              Start a conversation<span aria-hidden>.</span>
-            </h2>
-            <p className="mt-4 max-w-lg text-sm leading-[1.7] text-text-secondary">
-              Open to new roles, freelance projects, or a conversation about code
-              and community. I usually reply within a day.
-            </p>
-          </div>
-        </div>
+        <SectionHeading
+          label="Get in touch"
+          title={<span id="contact-heading">Start a conversation.</span>}
+          description="Open to new roles, freelance work, or a question about something I built. I usually reply within a day."
+          className="mb-12 md:mb-16"
+        />
 
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           {/* ── Left column: info ── */}
           <div className="space-y-8 lg:col-span-5">
             <Badge status="success" label="Available for new roles" />
 
-            {/* Contact methods */}
             <ul className="space-y-4 border-t border-border-subtle pt-6">
               {contactInfo.map((info) => (
                 <li key={info.label}>
@@ -125,7 +152,6 @@ export default function Contact() {
               ))}
             </ul>
 
-            {/* Copy email + resume */}
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"
@@ -137,7 +163,7 @@ export default function Contact() {
                 ) : (
                   <Copy className="h-3.5 w-3.5" aria-hidden />
                 )}
-                {copied ? 'Copied!' : 'Copy email'}
+                {copied ? 'Copied' : 'Copy email'}
               </button>
               <a
                 href="/jobel-golde-resume.pdf"
@@ -149,7 +175,6 @@ export default function Contact() {
               </a>
             </div>
 
-            {/* Social */}
             <div>
               <p className="editorial-label mb-3">Social</p>
               <div className="flex gap-2">
@@ -174,29 +199,31 @@ export default function Contact() {
 
           {/* ── Right column: form ── */}
           <div className="lg:col-span-7">
-            {/* Inline status region — announces to assistive tech without alert() */}
             <div aria-live="polite">
               {status === 'success' ? (
                 <motion.div
-                  initial={{ opacity: 0 }}
+                  initial={reduceMotion ? false : { opacity: 0 }}
                   animate={{ opacity: 1 }}
+                  transition={{ duration: DURATION.base, ease: EASE_OUT }}
                   className="flex flex-col items-start rounded-sm border border-success/25 bg-success/[0.04] p-6 sm:p-8"
                   role="status"
                 >
                   <CheckCircle className="mb-3 h-6 w-6 text-success" aria-hidden />
                   <h3 className="text-base font-medium text-text-primary">Message sent</h3>
                   <p className="mt-1.5 text-sm leading-[1.7] text-text-secondary">
-                    Talk soon — I&apos;ll get back to you within a day.
+                    Thanks — I&apos;ll get back to you within a day.
                   </p>
                 </motion.div>
               ) : (
-                <form ref={formRef} onSubmit={handleSubmit} className="space-y-5" noValidate={false}>
+                <form onSubmit={handleSubmit} className="space-y-5" noValidate>
                   <div className="grid gap-5 sm:grid-cols-2">
                     <Input
                       label="Your name"
                       name="name"
                       value={formState.name}
                       onChange={handleChange}
+                      onBlur={handleBlur}
+                      error={fieldErrors.name}
                       required
                       placeholder="Jane Doe"
                       autoComplete="name"
@@ -207,6 +234,8 @@ export default function Contact() {
                       name="email"
                       value={formState.email}
                       onChange={handleChange}
+                      onBlur={handleBlur}
+                      error={fieldErrors.email}
                       required
                       placeholder="jane@example.com"
                       autoComplete="email"
@@ -218,20 +247,19 @@ export default function Contact() {
                     name="message"
                     value={formState.message}
                     onChange={handleChange}
+                    onBlur={handleBlur}
+                    error={fieldErrors.message}
                     required
-                    placeholder="Tell me about your project or idea..."
+                    placeholder="What are you building, and where does it need help?"
                     rows={5}
                   />
 
                   {status === 'error' && (
                     <p role="alert" className="text-sm text-danger">
-                      Something went wrong sending your message. Please try again —
-                      or email me directly at{' '}
-                      <a
-                        href="mailto:jobelgolde45@gmail.com"
-                        className="underline underline-offset-2"
-                      >
-                        jobelgolde45@gmail.com
+                      Something went wrong sending your message. Please try again — or email me
+                      directly at{' '}
+                      <a href={`mailto:${EMAIL}`} className="underline underline-offset-2">
+                        {EMAIL}
                       </a>
                       .
                     </p>
@@ -246,7 +274,7 @@ export default function Contact() {
                     {status === 'submitting' ? (
                       <>
                         <motion.span
-                          animate={{ rotate: 360 }}
+                          animate={reduceMotion ? undefined : { rotate: 360 }}
                           transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
                           className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white"
                           aria-hidden

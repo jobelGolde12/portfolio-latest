@@ -4,16 +4,17 @@
 
 🔗 **Live site:** [jobelgolde.dev](https://jobelgolde.dev)
 
-A dark, editorial-style portfolio built with a modern 2026 stack — **Next.js 16 (Turbopack), React 19, TypeScript (strict), Tailwind CSS v4, and Framer Motion**.
+A light, editorial-style portfolio built with a modern stack — **Next.js 16 (Turbopack), React 19, TypeScript (strict), Tailwind CSS v4, and Motion for React**.
 
 ---
 
 ## ✨ Highlights
 
 - **Token-driven design system** — colors, type ramp, spacing, radius, and motion easing defined once in `app/globals.css` and consumed as Tailwind v4 utilities via `@theme inline`.
-- **Custom interactions** — scroll-driven horizontal projects gallery, a timeline whose line "paints" each node as you scroll, mouse parallax hero, and a ⌘K command palette (try it on the live site).
+- **Restrained motion** — one easing curve and duration set in `lib/motion.ts`, scroll reveals at section level, and a hero entrance that runs in CSS before JavaScript loads. Everything switches off under `prefers-reduced-motion`.
+- **Custom interactions** — live project previews, a ⌘K command palette, copy-to-clipboard email, and inline contact-form validation.
 - **SEO complete** — JSON-LD structured data (Person/WebSite/Organization), Open Graph + Twitter cards, canonical URLs, `sitemap.xml`, and `robots.txt`.
-- **Accessibility-minded** — skip link, focus management, `aria-current` navigation states, and `prefers-reduced-motion` support throughout.
+- **Accessibility-minded** — skip link, focus-managed mobile menu with a focus trap, `aria-current` navigation states, visible focus rings, labelled form errors, and `prefers-reduced-motion` support throughout.
 - **Performance-aware** — `next/image` with `sizes`/`priority` and AVIF/WebP formats, self-hosted fonts via `next/font`, lazy-loaded Leaflet map.
 
 ## 🛠 Tech Stack
@@ -21,7 +22,7 @@ A dark, editorial-style portfolio built with a modern 2026 stack — **Next.js 1
 | Layer | Tech |
 |---|---|
 | Framework | Next.js 16 (App Router, Turbopack) |
-| UI | React 19, Tailwind CSS v4, Framer Motion, Lucide Icons |
+| UI | React 19, Tailwind CSS v4, Motion, Lucide Icons |
 | Language | TypeScript (strict mode) |
 | Mapping | Leaflet + react-leaflet (dynamically imported) |
 | Testing | Vitest + React Testing Library |
@@ -65,6 +66,7 @@ docs/           roadmap & audit notes
 
 ## 📄 Documentation
 
+- [Design direction](docs/DESIGN_DIRECTION.md)
 - [Roadmap & planned features](docs/ROADMAP.md)
 - [Audit report](docs/AUDIT_REPORT.md)
 

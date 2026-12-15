@@ -12,13 +12,12 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
           {/* Brand */}
           <div className="flex flex-col items-center md:items-start">
-            <Image
-              src="/jobel_logo.png"
-              alt="Jobel"
-              width={120}
-              height={40}
-              className="mb-4 h-7 w-auto object-contain"
-            />
+            <Link href="/" className="mb-4 inline-flex items-center gap-2.5" aria-label="Jobel Golde — Home">
+              <Image src="/jobel-mark.png" alt="" width={162} height={199} className="h-6 w-auto" />
+              <span className="font-display text-base leading-none tracking-[-0.01em] text-text-primary">
+                Jobel Golde
+              </span>
+            </Link>
             <p className="max-w-xs text-center text-sm leading-[1.7] text-text-secondary md:text-left">
               Full-stack developer — building systems that stay boring under load.
             </p>

@@ -1,7 +1,9 @@
 /**
- * Skill groups with per-skill proficiency levels:
+ * Skills, grouped by what the work actually is.
+ *
+ * Levels are honest self-assessment, not marketing:
  *   4 = advanced · 3 = proficient · 2 = intermediate · 1 = familiar
- * Adjust the levels to match reality — honesty reads better than over-rating.
+ * The level is exposed as a tooltip/title only — no percentage bars.
  */
 
 export type SkillLevel = 1 | 2 | 3 | 4;
@@ -20,13 +22,11 @@ export const LEVEL_LABELS: Record<SkillLevel, string> = {
   4: 'advanced',
 };
 
-export const MAX_LEVEL = 4;
-
 export const skillGroups: SkillGroup[] = [
   {
-    id: 'core',
-    title: 'Core engineering',
-    description: "Languages & paradigms I'm genuinely fluent in",
+    id: 'languages',
+    title: 'Languages',
+    description: 'The languages I write day to day',
     skills: [
       { name: 'JavaScript', level: 4 },
       { name: 'PHP', level: 4 },
@@ -36,42 +36,56 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
   {
-    id: 'systems',
-    title: 'Systems & infrastructure',
-    description: 'Where I operate — databases, networking, data',
+    id: 'frontend',
+    title: 'Frontend',
+    description: 'Interfaces, components, and the markup underneath',
     skills: [
+      { name: 'React', level: 4 },
+      { name: 'Vue.js', level: 4 },
+      { name: 'Inertia.js', level: 4 },
+      { name: 'Next.js', level: 3 },
+      { name: 'Tailwind', level: 4 },
+      { name: 'Bootstrap', level: 4 },
+      { name: 'HTML/CSS', level: 4 },
+    ],
+  },
+  {
+    id: 'backend',
+    title: 'Backend & data',
+    description: 'Applications, APIs, and the records they keep',
+    skills: [
+      { name: 'Laravel', level: 4 },
       { name: 'MySQL', level: 4 },
       { name: 'phpMyAdmin', level: 4 },
+    ],
+  },
+  {
+    id: 'tools',
+    title: 'Tools',
+    description: 'What I reach for while building',
+    skills: [
+      { name: 'Git', level: 4 },
+      { name: 'VS Code', level: 4 },
+      { name: 'Postman', level: 4 },
+      { name: 'XAMPP', level: 4 },
+      { name: 'Laragon', level: 4 },
+      { name: 'Figma', level: 3 },
+    ],
+  },
+  {
+    id: 'systems',
+    title: 'Systems & networking',
+    description: 'From the BSIT foundation — still useful',
+    skills: [
       { name: 'LAN/WAN', level: 3 },
       { name: 'IP Addressing', level: 3 },
       { name: 'Wireshark', level: 2 },
     ],
   },
   {
-    id: 'craft',
-    title: 'Craft & tooling',
-    description: 'The day-to-day tools that shape how I work',
-    skills: [
-      { name: 'Laravel', level: 4 },
-      { name: 'React', level: 4 },
-      { name: 'Vue.js', level: 4 },
-      { name: 'Next.js', level: 3 },
-      { name: 'Inertia.js', level: 4 },
-      { name: 'HTML/CSS', level: 4 },
-      { name: 'Tailwind', level: 4 },
-      { name: 'Bootstrap', level: 4 },
-      { name: 'Git', level: 4 },
-      { name: 'Postman', level: 4 },
-      { name: 'Figma', level: 3 },
-      { name: 'VS Code', level: 4 },
-      { name: 'XAMPP', level: 4 },
-      { name: 'Laragon', level: 4 },
-    ],
-  },
-  {
-    id: 'exploring',
-    title: 'Currently exploring',
-    description: 'Actively learning right now',
+    id: 'learning',
+    title: 'Currently learning',
+    description: 'Not on the résumé as expertise yet',
     skills: [
       { name: 'TypeScript', level: 2 },
       { name: 'Docker', level: 1 },

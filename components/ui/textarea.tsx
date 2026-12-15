@@ -31,6 +31,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             error && 'border-danger focus:border-danger focus:ring-danger',
             className,
           )}
+          aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${textareaId}-error` : undefined}
           {...props}
         />

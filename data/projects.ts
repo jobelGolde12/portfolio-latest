@@ -14,6 +14,8 @@ export interface Project {
   tagline: string;
   description: string;
   image: string | null;
+  /** Technologies confirmed for this project. Omit when not documented. */
+  stack?: string[];
   links: { demo?: string; repo?: string };
   embeddable?: boolean;
 }
@@ -46,6 +48,7 @@ export const projects: Project[] = [
     description:
       'Hiking alone is riskier and less fun. TrailMates matches hikers headed the same way — post an upcoming trail, see who else is going, and join forces instead of juggling scattered group chats.',
     image: '/images/project_trailmates.webp',
+    stack: ['Laravel', 'Vue.js'],
     links: { demo: 'https://companion-hike.onrender.com/' },
     embeddable: true,
   },
@@ -56,6 +59,7 @@ export const projects: Project[] = [
     description:
       'A decision & action clarity tool that turns confusing messages, emails, announcements, and instructions into structured action items — clear deadlines, urgency levels, and required decisions.',
     image: '/images/project_taskmind.webp',
+    stack: ['React', 'TypeScript'],
     links: { demo: 'https://whatshouldido-five.vercel.app/' },
     embeddable: true,
   },
@@ -85,6 +89,7 @@ export const projects: Project[] = [
     description:
       'Content moderation built for Filipino speech — catches Tagalog and regional profanity that generic filters miss, served over clean JSON endpoints. Deployed publicly and in use by external services.',
     image: '/images/project_profanity_api.webp',
+    stack: ['Laravel', 'REST API'],
     links: {
       demo: 'https://filipino-profanity-api-latest.vercel.app/docs',
       repo: 'https://github.com/jobelGolde12/filipino_profanity_api_latest',

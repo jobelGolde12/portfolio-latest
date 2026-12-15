@@ -31,6 +31,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             error && 'border-danger focus:border-danger focus:ring-danger',
             className,
           )}
+          aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${inputId}-error` : undefined}
           {...props}
         />

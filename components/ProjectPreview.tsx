@@ -68,13 +68,13 @@ export function ProjectPreview({ project }: { project: Project }) {
         setStatus('failed');
         return;
       }
-    } catch (e) {
+    } catch {
       // Cross-origin or sandbox blocked — conservatively treat as failed
       setStatus('failed');
       return;
     }
     setStatus('ready');
-  }, [PORTFOLIO_404_TEXT]);
+  }, []);
 
   /* Static media — projects that cannot be framed / have no deployment */
   if (!canEmbed) {
@@ -91,10 +91,10 @@ export function ProjectPreview({ project }: { project: Project }) {
               alt={`${project.title} — preview of the application`}
               fill
               sizes="(max-width: 1024px) 92vw, 720px"
-              className="object-cover"
+              className="object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.02]"
             />
           ) : (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-bg-surface to-bg-base p-6 text-center">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-bg-surface p-6 text-center">
               <span className="font-display text-xl font-light tracking-tight text-text-primary">
                 {project.title}
               </span>
@@ -132,10 +132,10 @@ export function ProjectPreview({ project }: { project: Project }) {
               alt={`${project.title} — preview of the application`}
               fill
               sizes="(max-width: 1024px) 92vw, 720px"
-              className="object-cover"
+              className="object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.02]"
             />
           ) : (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-bg-surface to-bg-base p-6 text-center">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-bg-surface p-6 text-center">
               <span className="font-display text-xl font-light tracking-tight text-text-primary">
                 {project.title}
               </span>
@@ -165,7 +165,8 @@ export function ProjectPreview({ project }: { project: Project }) {
         ref={holderRef}
         className="
           relative overflow-hidden rounded-sm border border-border-subtle
-          bg-bg-surface focus-within:ring-2 focus-within:ring-ink focus-within:ring-offset-2
+          bg-bg-surface transition-colors duration-300 group-hover:border-border-strong
+          focus-within:ring-2 focus-within:ring-ink focus-within:ring-offset-2
         "
       >
         <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>

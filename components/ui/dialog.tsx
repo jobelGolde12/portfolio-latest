@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useCallback, type ReactNode } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { cn } from '@/lib/utils';
+import { DURATION, EASE_OUT } from '@/lib/motion';
 
 interface DialogProps {
   open: boolean;
@@ -16,6 +17,7 @@ interface DialogProps {
 export function Dialog({ open, onClose, children, className, ariaLabel }: DialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousActiveElement = useRef<Element | null>(null);
+  const reduceMotion = useReducedMotion();
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -76,7 +78,7 @@ export function Dialog({ open, onClose, children, className, ariaLabel }: Dialog
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
+          transition={{ duration: DURATION.fast, ease: EASE_OUT }}
           className="fixed inset-0 z-[100] flex items-start justify-center pt-[12vh]"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
@@ -96,10 +98,10 @@ export function Dialog({ open, onClose, children, className, ariaLabel }: Dialog
           <motion.div
             ref={dialogRef}
             tabIndex={-1}
-            initial={{ opacity: 0, y: -8 }}
+            initial={reduceMotion ? false : { opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: DURATION.fast, ease: EASE_OUT }}
             className={cn(
               'relative z-10 w-full max-w-lg rounded-sm border border-border-subtle bg-bg-base shadow-lg',
               className,

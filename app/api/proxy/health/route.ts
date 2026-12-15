@@ -1,5 +1,3 @@
-import { rewriteHtml } from '@/lib/proxy-rewrite';
-
 /**
  * Health check endpoint for the proxy route.
  *

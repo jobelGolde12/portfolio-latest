@@ -1,13 +1,14 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Menu, X, Search } from 'lucide-react';
 import { GithubIcon } from '@/components/Icons';
 import { NAV_LINKS } from '@/lib/seo';
 import { cn } from '@/lib/utils';
+import { DURATION, EASE_OUT } from '@/lib/motion';
 
 const GITHUB_URL = 'https://github.com/jobelGolde12';
 
@@ -20,6 +21,8 @@ export default function Navbar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
 
   /* ── Scroll state ───────────────────────────────────── */
   useEffect(() => {
@@ -73,18 +76,47 @@ export default function Navbar({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onCommandPaletteOpen]);
 
-  /* ── Escape closes the mobile menu ───────────────────── */
+  const closeMenu = useCallback(() => {
+    setMobileMenuOpen(false);
+    toggleRef.current?.focus();
+  }, []);
+
+  /* ── Menu: Escape, focus entry, and focus trap ───────── */
   useEffect(() => {
     if (!mobileMenuOpen) return;
+
+    // Move focus into the panel so keyboard users land inside it.
+    const firstLink = panelRef.current?.querySelector<HTMLElement>('a');
+    firstLink?.focus();
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setMobileMenuOpen(false);
-        toggleRef.current?.focus();
+        e.preventDefault();
+        closeMenu();
+        return;
+      }
+      if (e.key !== 'Tab' || !panelRef.current) return;
+
+      const focusable = panelRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled])',
+      );
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     };
+
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [mobileMenuOpen]);
+  }, [mobileMenuOpen, closeMenu]);
 
   return (
     <header
@@ -97,17 +129,20 @@ export default function Navbar({
         {/* Wordmark */}
         <Link
           href="/"
-          className="flex shrink-0 items-center"
+          className="flex shrink-0 items-center gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
           aria-label="Jobel Golde — Home"
         >
           <Image
-            src="/jobel_logo.png"
+            src="/jobel-mark.png"
             alt=""
-            width={120}
-            height={40}
-            className="h-6 w-auto object-contain md:h-7"
+            width={162}
+            height={199}
+            className="h-6 w-auto"
             priority
           />
+          <span className="font-display text-[15px] leading-none tracking-[-0.01em] text-text-primary">
+            Jobel Golde
+          </span>
         </Link>
 
         {/* Desktop nav — small, quiet */}
@@ -119,7 +154,7 @@ export default function Navbar({
               <Link
                 key={link.name}
                 href={link.href}
-                aria-current={isActive ? 'page' : undefined}
+                aria-current={isActive ? 'location' : undefined}
                 className={cn(
                   'text-[13px] transition-colors duration-150',
                   'underline-offset-4 hover:underline hover:decoration-border-strong',
@@ -148,7 +183,7 @@ export default function Navbar({
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub profile (opens in new tab)"
-            className="text-text-secondary transition-colors duration-150 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 rounded-sm p-1"
+            className="rounded-sm p-1 text-text-secondary transition-colors duration-150 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
           >
             <GithubIcon className="h-4 w-4" />
           </a>
@@ -172,7 +207,7 @@ export default function Navbar({
           </button>
           <button
             ref={toggleRef}
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            onClick={() => (mobileMenuOpen ? closeMenu() : setMobileMenuOpen(true))}
             className="rounded-sm p-2.5 text-text-primary transition-colors hover:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-menu"
@@ -188,14 +223,15 @@ export default function Navbar({
         {mobileMenuOpen && (
           <motion.div
             id="mobile-menu"
+            ref={panelRef}
             role="dialog"
             aria-modal="true"
             aria-label="Navigation menu"
-            initial={{ opacity: 0, y: -6 }}
+            initial={reduceMotion ? false : { opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
-            className="border-b border-border-subtle bg-bg-base shadow-md md:hidden"
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: DURATION.fast, ease: EASE_OUT }}
+            className="border-b border-border-subtle bg-bg-base md:hidden"
           >
             <nav aria-label="Mobile navigation" className="space-y-1 px-5 py-4">
               {NAV_LINKS.map((link) => {
@@ -205,8 +241,8 @@ export default function Navbar({
                   <Link
                     key={link.name}
                     href={link.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    aria-current={isActive ? 'page' : undefined}
+                    onClick={closeMenu}
+                    aria-current={isActive ? 'location' : undefined}
                     className={cn(
                       'flex min-h-11 items-center justify-between text-sm transition-colors',
                       isActive
@@ -231,13 +267,13 @@ export default function Navbar({
                   <GithubIcon className="h-4 w-4" />
                   GitHub
                 </a>
-                <Link
-                  href="/#contact"
-                  onClick={() => setMobileMenuOpen(false)}
+                <a
+                  href="mailto:jobelgolde45@gmail.com"
+                  onClick={closeMenu}
                   className="flex min-h-11 flex-1 items-center justify-center rounded-sm bg-ink text-sm font-medium text-white transition-colors hover:bg-black"
                 >
-                  Contact
-                </Link>
+                  Email me
+                </a>
               </div>
             </nav>
           </motion.div>

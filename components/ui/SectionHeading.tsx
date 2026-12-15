@@ -2,50 +2,31 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 interface SectionHeadingProps {
+  /** Mono eyebrow label that sits in the left column. */
   label: string;
   title: ReactNode;
+  /** One supporting sentence. Keep it short and concrete. */
   description?: string;
-  align?: 'left' | 'center';
   className?: string;
 }
 
 /**
- * Standardized "label + heading + optional description" header used by every
- * section — replaces the previously hand-rolled variations in Services,
- * Timeline, and Contact.
+ * Standard section header: label in the left column, title and one lead
+ * sentence on the right.
+ *
+ * Every section uses this, so heading size, weight, spacing and column widths
+ * stay identical from section to section.
  */
-export function SectionHeading({
-  label,
-  title,
-  description,
-  align = 'left',
-  className,
-}: SectionHeadingProps) {
+export function SectionHeading({ label, title, description, className }: SectionHeadingProps) {
   return (
-    <div
-      className={cn(
-        'mb-12 md:mb-16',
-        align === 'center' && 'text-center',
-        className,
-      )}
-    >
-      <span className="editorial-label">{label}</span>
-      <h2
-        className="mt-3 font-display font-light leading-[1.08] tracking-[-0.03em] text-text-primary"
-        style={{ fontSize: 'var(--text-4xl)' }}
-      >
-        {title}
-      </h2>
-      {description && (
-        <p
-          className={cn(
-            'mt-4 max-w-md text-sm leading-[1.7] text-text-secondary',
-            align === 'center' && 'mx-auto',
-          )}
-        >
-          {description}
-        </p>
-      )}
+    <div className={cn('grid gap-6 lg:grid-cols-12', className)}>
+      <div className="lg:col-span-4">
+        <p className="editorial-label">{label}</p>
+      </div>
+      <div className="lg:col-span-8">
+        <h2 className="section-title">{title}</h2>
+        {description && <p className="section-lead mt-4 max-w-lg">{description}</p>}
+      </div>
     </div>
   );
 }

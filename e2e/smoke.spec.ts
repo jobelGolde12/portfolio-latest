@@ -18,7 +18,8 @@ test.describe('Portfolio smoke tests', () => {
     await page.goto('/');
 
     const section = page.locator('#projects');
-    await expect(section.getByRole('heading', { level: 3 })).toHaveCount(7);
+    // 7 project rows + the Themes row at the bottom of the section.
+    await expect(section.getByRole('heading', { level: 3 })).toHaveCount(8);
 
     // Smart Preach is the topmost card and has an exact description.
     await expect(
