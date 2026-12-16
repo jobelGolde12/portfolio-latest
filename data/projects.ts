@@ -106,15 +106,4 @@ export const projects: Project[] = [
     links: { demo: 'https://cms-lilac-rho-30.vercel.app/' },
     embeddable: true,
   },
-  {
-    slug: 'northloop',
-    title: 'Northloop',
-    tagline: 'SaaS revenue analytics, clearly told',
-    description:
-      'A dark, modern product site for a SaaS revenue analytics platform. Northloop shows MRR, churn, cohorts and forecasts on one calm board — with an interactive dashboard preview, billing and settings views, and a full sign-in, register and password-recovery flow.',
-    image: '/images/project_northloop.webp',
-    stack: ['Next.js', 'Tailwind CSS', 'React Three Fiber'],
-    links: { demo: 'https://northloop-ten.vercel.app/' },
-    embeddable: true,
-  },
 ];

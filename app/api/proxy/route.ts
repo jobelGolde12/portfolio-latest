@@ -27,7 +27,6 @@ const ALLOWED_HOSTS = [
   'filipino-profanity-api-latest.vercel.app',
   'smartpreach.vercel.app',
   'cms-lilac-rho-30.vercel.app',
-  'northloop-ten.vercel.app',
 ];
 
 /* ─── Rate limiter (in-memory, per-IP) ──────────────────── */

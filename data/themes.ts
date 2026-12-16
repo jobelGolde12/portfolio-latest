@@ -25,4 +25,14 @@ export const themes: Theme[] = [
     liveUrl: 'https://websiteblog-lyart.vercel.app',
     repoUrl: 'https://github.com/jobelGolde12/RCAM_webblog_theme',
   },
+  {
+    slug: 'northloop',
+    name: 'Northloop',
+    kind: 'SaaS revenue analytics theme',
+    description:
+      'A dark, modern product site for a SaaS revenue analytics platform. Northloop shows MRR, churn, cohorts and forecasts on one calm board — with an interactive dashboard preview, billing and settings views, and a full sign-in, register and password-recovery flow.',
+    image: '/images/theme_northloop.webp',
+    tags: ['Next.js', 'Tailwind CSS', 'React Three Fiber'],
+    liveUrl: 'https://northloop-ten.vercel.app/',
+  },
 ];

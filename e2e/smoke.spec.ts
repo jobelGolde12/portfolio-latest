@@ -18,8 +18,8 @@ test.describe('Portfolio smoke tests', () => {
     await page.goto('/');
 
     const section = page.locator('#projects');
-    // 8 project rows + the Themes row at the bottom of the section.
-    await expect(section.getByRole('heading', { level: 3 })).toHaveCount(9);
+    // 7 project rows + the Themes row at the bottom of the section.
+    await expect(section.getByRole('heading', { level: 3 })).toHaveCount(8);
 
     // Smart Preach is the topmost card and has an exact description.
     await expect(
@@ -39,8 +39,8 @@ test.describe('Portfolio smoke tests', () => {
     // ).toBeVisible();
     await expect(section.getByText(/decision & action clarity tool/i)).toBeVisible();
 
-    // CTAs: seven View website links, one repo-primary card, one repo-secondary link
-    await expect(section.getByRole('link', { name: 'View website' })).toHaveCount(7);
+    // CTAs: six View website links, one repo-primary card, one repo-secondary link
+    await expect(section.getByRole('link', { name: 'View website' })).toHaveCount(6);
     await expect(section.getByRole('link', { name: 'View source' })).toHaveCount(1);
     await expect(section.getByRole('link', { name: 'Source ↗' })).toHaveCount(1);
 
@@ -75,10 +75,6 @@ test.describe('Portfolio smoke tests', () => {
     await page.locator('#projects article').nth(6).scrollIntoViewIfNeeded();
     await expect(
       section.locator('iframe[title="Records Management System — live site"]'),
-    ).toBeAttached({ timeout: 10_000 });
-    await page.locator('#projects article').nth(7).scrollIntoViewIfNeeded();
-    await expect(
-      section.locator('iframe[title="Northloop — live site"]'),
     ).toBeAttached({ timeout: 10_000 });
     // Non-embeddable projects show image fallback
     await expect(
