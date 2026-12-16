@@ -13,6 +13,7 @@
     "test:e2e": "playwright test",
     "generate:og": "node scripts/generate-og.mjs",
     "generate:resume": "node scripts/generate-resume.mjs",
+    "generate:brand": "node scripts/generate-brand-assets.mjs",
     "optimize:images": "node scripts/optimize-images.mjs",
     "prepare": "husky"
   },

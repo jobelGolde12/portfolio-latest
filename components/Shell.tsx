@@ -12,10 +12,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {/* Skip link */}
+      {/* Skip link — a Lemon Signal block when focused */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-ink focus:text-white focus:text-sm focus:rounded-sm focus:outline-none focus:shadow-md"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:border focus:border-ink focus:bg-ink focus:px-4 focus:py-2 focus:font-mono focus:text-[12px] focus:font-bold focus:uppercase focus:text-on-ink focus:rounded-sm focus:outline-none"
       >
         Skip to main content
       </a>

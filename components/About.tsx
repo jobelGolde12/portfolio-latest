@@ -11,22 +11,19 @@ const MapView = dynamic(() => import('@/components/MapView'), { ssr: false });
 export default function About() {
   return (
     <section id="about" aria-labelledby="about-heading" className="py-24 md:py-32">
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1920px] px-5 sm:px-8 lg:px-16">
         <Reveal>
           <SectionHeading
-            label="About"
-            title={
-              <span id="about-heading">
-                A developer who enjoys the unglamorous parts —
-                <span className="text-text-secondary"> the schema, the edge cases, the handoff.</span>
-              </span>
-            }
+            label="Profile"
+            title="A developer who enjoys the unglamorous parts — the schema, the edge cases, the handoff."
+            accentWords={2}
+            id="about-heading"
           />
         </Reveal>
 
         <Reveal delay={0.06}>
-          <div className="mt-8 grid gap-6 lg:mt-10 lg:grid-cols-12">
-            <p className="max-w-2xl text-base leading-[1.75] text-text-secondary lg:col-span-8 lg:col-start-5">
+          <div className="mt-10 grid gap-6 lg:mt-12 lg:grid-cols-12">
+            <p className="max-w-2xl text-base leading-[1.63] text-text-secondary lg:col-span-8 lg:col-start-5">
               {aboutContent.summary}
             </p>
           </div>
@@ -37,11 +34,13 @@ export default function About() {
           <div className="mt-16 grid gap-x-12 gap-y-10 border-t border-border-subtle pt-10 md:grid-cols-2 md:pt-12">
             <div>
               <p className="editorial-label mb-4">Education</p>
-              <h3 className="text-base font-medium text-text-primary">
+              <h3 className="font-display text-lg font-normal leading-[1.2] text-text-primary">
                 {aboutContent.education.degree}
               </h3>
-              <p className="mt-1.5 text-sm text-text-secondary">{aboutContent.education.school}</p>
-              <p className="mt-3 font-mono text-xs text-text-tertiary">
+              <p className="mt-2 text-base leading-[1.63] text-text-secondary">
+                {aboutContent.education.school}
+              </p>
+              <p className="mt-3 font-mono text-[11px] uppercase leading-[1.45] tracking-[var(--tracking-label)] text-text-tertiary">
                 {aboutContent.education.year}
               </p>
             </div>

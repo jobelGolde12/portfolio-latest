@@ -15,10 +15,10 @@ const Pill = forwardRef<HTMLSpanElement, PillProps>(
       <span
         ref={ref}
         className={cn(
-          'inline-flex items-center rounded-sm px-2.5 py-1 text-[13px] transition-colors duration-[var(--duration-fast)]',
+          'inline-flex items-center rounded-sm border px-2.5 py-1 text-[13px] leading-[1.45] transition-colors duration-[180ms]',
           active
-            ? 'bg-accent-signal text-white'
-            : 'border border-border-subtle bg-bg-base text-text-secondary',
+            ? 'border-ink bg-ink text-on-ink'
+            : 'border-border-subtle bg-transparent text-text-secondary hover:border-border-strong hover:text-text-primary',
           className,
         )}
         {...props}

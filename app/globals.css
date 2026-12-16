@@ -1,52 +1,77 @@
 @import "tailwindcss";
 
+/* ═══════════════════════════════════════════════════════════════════════════
+   HIFI — "lemon cursor in a blacked-out terminal"
+
+   Source of truth: design_skills/{DESIGN,color,type,shape}_skills.md
+   Every colour, type step, radius and spacing value below comes from that
+   reference. Flat black planes, 1px white-at-20% hairlines, square corners,
+   and a single acid-lemon accent that marks every action and the first word
+   of every headline.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 :root {
-  /* ── Color — Editorial light theme ─────────────────── */
-  --color-bg-base: #ffffff;
-  --color-bg-surface: #f8f8f6;
-  --color-bg-surface-2: #efefec;
-  --color-bg-overlay: rgba(255, 255, 255, 0.92);
-  --color-ink: #111111;
-  --color-border-subtle: #e8e8e8;
-  --color-border-strong: #d4d4d1;
-  --color-text-primary: #171717;
-  --color-text-secondary: #555555;
-  --color-text-tertiary: #6b6b6b;
-  --color-text-faint: #767676;
-  --color-accent-soft: #f3d7e1;
-  --color-accent-signal: #d96c92;
-  --color-accent-warm: #b33030;
-  --color-success: #1f7a57;
-  --color-warning: #8a6410;
-  --color-danger: #b33030;
-  --color-code-bg: #fafaf8;
-  --color-code-border: #e8e8e4;
+  /* ── Color ────────────────────────────────────────────────────────────── */
+  --color-bg-base: #000000; /* Void Black — every section canvas */
+  --color-bg-surface: #121212; /* Smoked Glass — white at 7% on black */
+  --color-bg-surface-2: #1a1a1a; /* Lifted Charcoal — white at 10% */
+  --color-bg-overlay: rgba(2, 2, 2, 0.86); /* Footer Obsidian — header fade */
+  --color-bg-glass: rgba(255, 255, 255, 0.071); /* Smoked Glass over photography */
+  --color-ink: #f2ff66; /* Lemon Signal — the only chromatic colour */
+  --color-ink-contrast: #191314; /* Aubergine Ink — text sitting on Lemon */
+  --color-on-ink: #000000; /* Void Black — labels sitting on Lemon */
+  --color-border-subtle: rgba(255, 255, 255, 0.2); /* Hairline Graphite */
+  --color-border-strong: rgba(255, 255, 255, 0.36); /* Lit hairline */
+  --color-text-primary: #ffffff; /* Paper White — headlines, card titles */
+  --color-text-secondary: #b2b2b2; /* Mist Copy — reading text, nav labels */
+  --color-text-tertiary: #808080; /* Ash Label — metadata, JSON values */
+  --color-text-faint: #7d7979; /* Dusk Gray — legal and helper copy */
+  --color-accent-soft: rgba(242, 255, 102, 0.14); /* Lemon wash */
+  --color-accent-signal: #f2ff66; /* Lemon Signal */
+  --color-accent-warm: #d9d4cd; /* Warm paper — neutral warm accent */
+  --color-success: #f2ff66; /* Lemon status dot */
+  --color-warning: #d9a441; /* Functional warning */
+  --color-danger: #ef6f51; /* Functional error — warm, from the photo grade */
+  --color-code-bg: #0b0b0b; /* Console field */
+  --color-code-border: rgba(255, 255, 255, 0.2); /* Console rule */
 
-  /* ── Typography ────────────────────────────────────── */
-  --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-ui: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+  /* ── Typography ───────────────────────────────────────────────────────── */
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-ui: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, "SF Mono", monospace;
 
-  --text-xs: clamp(0.75rem, 0.73rem + 0.1vw, 0.75rem);
-  --text-sm: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
-  --text-base: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
-  --text-lg: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
-  --text-xl: clamp(1.25rem, 1.15rem + 0.3vw, 1.375rem);
-  --text-2xl: clamp(1.5rem, 1.3rem + 0.6vw, 1.75rem);
-  --text-3xl: clamp(1.875rem, 1.5rem + 1.2vw, 2.25rem);
-  --text-4xl: clamp(2.5rem, 1.8rem + 2.4vw, 3.5rem);
-  --text-display: clamp(3rem, 9vw, 6.75rem);
+  --text-code: 11px;
+  --text-button: 12px;
+  --text-nav: 13px;
+  --text-label: 14px;
+  --text-body: 16px;
+  --text-card-title: 20px;
+  --text-subheading: 24px;
+  --text-heading: 40px;
+  --text-display: clamp(2.75rem, 7.2vw, 5rem);
 
-  --leading-tight: 1.1;
-  --leading-snug: 1.35;
-  --leading-normal: 1.55;
-  --leading-display: 0.98;
-  --tracking-tight: -0.02em;
-  --tracking-display: -0.04em;
-  --tracking-label: 0.14em;
-  --tracking-normal: 0em;
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --text-2xl: 24px;
+  --text-3xl: 40px;
+  --text-4xl: 40px;
 
-  /* ── Spacing (8px grid) ───────────────────────────── */
+  --leading-tight: 0.96; /* display */
+  --leading-snug: 1.12; /* section headings */
+  --leading-normal: 1.63; /* reading copy — 16px on 26px */
+  --leading-display: 0.96;
+  --leading-label: 1.45;
+  --leading-nav: 1;
+
+  --tracking-tight: 0px;
+  --tracking-display: 0px;
+  --tracking-label: 0.14em; /* micro mono labels only */
+  --tracking-normal: 0px;
+
+  /* ── Spacing (4px base unit) ──────────────────────────────────────────── */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -59,38 +84,45 @@
   --space-32: 128px;
   --space-48: 192px;
 
-  /* ── Layout ────────────────────────────────────────── */
-  --container-width: 1280px;
+  /* ── Layout ───────────────────────────────────────────────────────────── */
+  --container-width: 1920px;
+  --gutter: 64px;
+  --header-height: 64px;
+  --announcement-height: 40px;
 
-  /* ── Radius — editorial near-square geometry ──────── */
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
-  --radius-full: 9999px;
+  /* ── Radius — square at 0px throughout ────────────────────────────────── */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-full: 9999px; /* reserved for the tiny status dot */
 
-  /* ── Elevation / shadow — almost none ──────────────── */
+  /* ── Elevation — hairlines, never shadows ─────────────────────────────── */
   --shadow-sm: none;
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.08);
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-glint: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
 
-  /* ── Motion ────────────────────────────────────────── */
+  /* ── Motion ───────────────────────────────────────────────────────────── */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --duration-fast: 160ms;
+  --duration-fast: 180ms;
   --duration-base: 220ms;
   --duration-reveal: 450ms;
 
-  /* ── Opacity ───────────────────────────────────────── */
-  --opacity-disabled: 0.4;
+  /* ── Opacity ──────────────────────────────────────────────────────────── */
+  --opacity-disabled: 0.45;
 }
 
-/* ── Tailwind theme mapping ────────────────────────── */
+/* ── Tailwind theme mapping ─────────────────────────────────────────────── */
 @theme inline {
   --color-bg-base: var(--color-bg-base);
   --color-bg-surface: var(--color-bg-surface);
   --color-bg-surface-2: var(--color-bg-surface-2);
   --color-bg-overlay: var(--color-bg-overlay);
+  --color-bg-glass: var(--color-bg-glass);
   --color-ink: var(--color-ink);
+  --color-ink-contrast: var(--color-ink-contrast);
+  --color-on-ink: var(--color-on-ink);
   --color-border-subtle: var(--color-border-subtle);
   --color-border-strong: var(--color-border-strong);
   --color-text-primary: var(--color-text-primary);
@@ -126,7 +158,7 @@
   --duration-reveal: var(--duration-reveal);
 }
 
-/* ── Base styles ───────────────────────────────────── */
+/* ── Base styles ─────────────────────────────────────────────────────────── */
 body {
   background: var(--color-bg-base);
   color: var(--color-text-primary);
@@ -136,65 +168,74 @@ body {
   letter-spacing: var(--tracking-tight);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-/* Anchored sections must clear the fixed h-14 header when jumped to */
+/* Anchored sections must clear the fixed header when jumped to */
 section[id] {
-  scroll-margin-top: 4.5rem;
+  scroll-margin-top: calc(var(--header-height) + var(--announcement-height) + 16px);
 }
 
 ::selection {
-  background-color: var(--color-accent-soft);
-  color: var(--color-text-primary);
+  background-color: var(--color-ink);
+  color: var(--color-on-ink);
 }
 
-/* ── Editorial primitives ──────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* ── HIFI primitives ─────────────────────────────────────────────────────── */
+
+/* Display headline — 80px / 0.96 / weight 400 / zero tracking */
+.hifi-display {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 400;
+  line-height: var(--leading-display);
+  letter-spacing: 0;
+  text-wrap: balance;
+}
 
 /* Section heading — one size and weight for every section title */
 .section-title {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
-  font-weight: 300;
-  line-height: 1.08;
-  letter-spacing: var(--tracking-display);
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  font-weight: 400;
+  line-height: var(--leading-snug);
+  letter-spacing: 0;
   color: var(--color-text-primary);
   text-wrap: balance;
 }
 
 /* Section lead — the one supporting line under a section title */
 .section-lead {
-  font-size: var(--text-sm);
-  line-height: 1.7;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
   color: var(--color-text-secondary);
   text-wrap: pretty;
 }
 
-/* One-time page entrance (hero). Runs without JavaScript; the global
-   reduced-motion rule below switches it off. */
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.rise-in {
-  animation: rise-in var(--duration-reveal) var(--ease-out) both;
-  animation-delay: var(--rise-delay, 0ms);
-}
-
-/* Micro eyebrow label */
+/* Micro eyebrow label — Space Mono, uppercase, quiet */
 .editorial-label {
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--color-text-tertiary);
+}
+
+/* Uppercase grotesk label — Space Grotesk 600, per the type scale */
+.hifi-label {
+  font-family: var(--font-ui);
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: var(--leading-label);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--color-text-primary);
 }
 
 /* Plain text link with arrow shift */
@@ -206,31 +247,232 @@ section[id] {
   transition: color var(--duration-fast) ease;
 }
 .editorial-link:hover {
-  color: var(--color-text-secondary);
+  color: var(--color-ink);
 }
 
 .hairline {
   border-color: var(--color-border-subtle);
 }
 
-/* Hero portrait — subtle pointer-hover settle. Transform-only (no layout
-   shift); inert on touch/coarse pointers; snaps instantly under
-   prefers-reduced-motion via the global kill-switch. */
-.hero-portrait {
-  transform: rotate(-1.25deg);
-  transition: transform var(--duration-reveal) var(--ease-out);
-  will-change: transform;
+/* Smoked glass panel — white at 7% with a 1px top glint */
+.smoked-panel {
+  background: var(--color-bg-glass);
+  box-shadow: var(--shadow-glint);
 }
-@media (hover: hover) and (pointer: fine) {
-  .hero-portrait:hover {
-    transform: rotate(-0.25deg) scale(1.015);
+
+/* ── Character-by-character headline reveal ──────────────────────────────── */
+@keyframes char-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
-/* ── Utilities ─────────────────────────────────────── */
+.char-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.char {
+  display: inline-block;
+  animation: char-in 520ms var(--ease-out) both;
+  animation-delay: var(--char-delay, 0ms);
+}
+
+/* ── Page entrance — a single rise, staggered by --rise-delay ───────────── */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise-in {
+  animation: rise-in 620ms var(--ease-out) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
+/* ── Hero scan lines ─────────────────────────────────────────────────────── */
+@keyframes dash-stream {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.85;
+  }
+  82% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(-110vw, 0, 0);
+    opacity: 0;
+  }
+}
+
+.scan-dash {
+  position: absolute;
+  left: 100%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.9) 18%,
+    rgba(255, 255, 255, 0.9) 82%,
+    transparent
+  );
+  animation: dash-stream var(--dash-duration, 7s) linear infinite;
+  animation-delay: var(--dash-delay, 0s);
+  will-change: transform, opacity;
+}
+
+/* Faint columns of block characters flickering behind headlines */
+@keyframes glyph-flicker {
+  0%,
+  100% {
+    opacity: 0.05;
+  }
+  45% {
+    opacity: 0.14;
+  }
+  70% {
+    opacity: 0.07;
+  }
+}
+
+.glyph-column {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.35;
+  letter-spacing: 0.3em;
+  color: var(--color-text-primary);
+  white-space: pre;
+  pointer-events: none;
+  animation: glyph-flicker 6s steps(1, end) infinite;
+}
+
+/* ── Warm motion-blur band ───────────────────────────────────────────────── */
+/* The only atmosphere in the system: deep red, rust and amber city-light
+   streaks, drawn in CSS so no stock photography is required. */
+@keyframes band-drift {
+  from {
+    transform: translate3d(-2%, 0, 0) scale(1.02);
+  }
+  to {
+    transform: translate3d(2%, 2%, 0) scale(1.06);
+  }
+}
+
+.motion-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--color-bg-base);
+}
+
+.motion-band::before {
+  content: "";
+  position: absolute;
+  inset: -12% -6%;
+  z-index: -1;
+  background:
+    radial-gradient(45% 70% at 18% 25%, rgba(176, 38, 18, 0.55), transparent 70%),
+    radial-gradient(40% 65% at 72% 40%, rgba(206, 96, 24, 0.42), transparent 72%),
+    radial-gradient(55% 60% at 45% 88%, rgba(120, 22, 16, 0.5), transparent 72%);
+  filter: blur(28px);
+  animation: band-drift 24s ease-in-out infinite alternate;
+}
+
+.motion-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(
+    102deg,
+    rgba(255, 255, 255, 0.05) 0 1px,
+    transparent 1px 46px
+  );
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+}
+
+/* ── Bracket tree ────────────────────────────────────────────────────────── */
+.bracket-tree {
+  position: relative;
+}
+.bracket-tree::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--color-border-subtle);
+}
+.bracket-tree-item {
+  position: relative;
+  padding-left: 28px;
+}
+.bracket-tree-item::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 18px;
+  height: 1px;
+  background: var(--color-border-subtle);
+}
+.bracket-tree-item::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.298);
+}
+
+/* ── Utilities ───────────────────────────────────────────────────────────── */
+
+/* ── Dark map ──────────────────────────────────────────────────────────────── */
+/* OpenStreetMap ships light tiles. Inverting and desaturating them keeps the
+   map inside the black canvas instead of punching a white hole in it. */
+.leaflet-container {
+  background: var(--color-bg-surface);
+  font-family: var(--font-ui);
+}
+.leaflet-tile-pane {
+  filter: invert(1) grayscale(0.55) brightness(0.72) contrast(1.15);
+}
+.leaflet-control-attribution {
+  background: rgba(0, 0, 0, 0.72) !important;
+  color: var(--color-text-tertiary) !important;
+}
+.leaflet-control-attribution a {
+  color: var(--color-text-secondary) !important;
+}
 @keyframes signalPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.55; transform: scale(1.15); }
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.15);
+  }
 }
 
 .animate-signal-pulse {
@@ -242,9 +484,11 @@ section[id] {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
-.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
 
-/* ── Reduced motion ────────────────────────────────── */
+/* ── Reduced motion ──────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

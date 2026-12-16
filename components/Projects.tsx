@@ -4,10 +4,11 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { ProjectPreview } from '@/components/ProjectPreview';
 import { Reveal } from '@/components/ui/Reveal';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { JsonPayloadPanel } from '@/components/JsonPayloadPanel';
 import { projects, type Project } from '@/data/projects';
 import { themes } from '@/data/themes';
 
-/* ─── Project row — editorial alternating layout ───────── */
+/* ─── Project row — alternating smoked-glass wells ─────── */
 
 function ProjectRow({ project, index }: { project: Project; index: number }) {
   const mediaFirst = index % 2 === 0;
@@ -19,7 +20,7 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
     : undefined;
 
   return (
-    <article className="group grid gap-x-12 gap-y-6 border-b border-border-subtle py-10 md:py-14 lg:grid-cols-12 lg:items-center">
+    <article className="group grid gap-x-12 gap-y-8 border-b border-border-subtle py-10 md:py-14 lg:grid-cols-12 lg:items-center">
       {/* Media well */}
       <div className={`lg:col-span-7 ${mediaFirst ? '' : 'lg:order-2'}`}>
         <ProjectPreview project={project} />
@@ -30,11 +31,11 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
         <p className="editorial-label mb-3">
           {String(index + 1).padStart(2, '0')} · {project.tagline}
         </p>
-        <h3 className="font-display text-2xl font-light tracking-[-0.02em] text-text-primary md:text-3xl">
+        <h3 className="font-display text-[24px] font-normal leading-[1.18] text-text-primary md:text-[32px]">
           {project.title}
         </h3>
 
-        <p className="mt-4 max-w-md text-sm leading-[1.75] text-text-secondary">
+        <p className="mt-4 max-w-md text-base leading-[1.63] text-text-secondary">
           {project.description}
         </p>
 
@@ -43,7 +44,7 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
             {project.stack.map((tech) => (
               <li
                 key={tech}
-                className="border border-border-subtle bg-bg-surface px-2 py-0.5 font-mono text-[11px] text-text-secondary"
+                className="border border-border-subtle px-2 py-0.5 font-mono text-[11px] leading-[1.45] text-text-secondary"
               >
                 {tech}
               </li>
@@ -52,22 +53,22 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
         )}
 
         {/* Primary action + optional secondary link */}
-        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
           <a
             href={primary.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-sm bg-ink px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+            className="inline-flex h-[42px] items-center gap-2 rounded-sm border border-ink bg-ink px-6 font-ui text-[12px] font-semibold uppercase text-on-ink transition-colors duration-[180ms] hover:border-white hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
           >
             {primary.label}
-            <ArrowUpRight className="h-4 w-4" aria-hidden />
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
           </a>
           {secondary && (
             <a
               href={secondary.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="editorial-link text-sm text-text-secondary underline decoration-border-strong underline-offset-4 hover:text-text-primary hover:decoration-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+              className="editorial-link group min-h-11 items-center py-2 font-mono text-[12px] font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
             >
               {secondary.label} ↗
             </a>
@@ -81,13 +82,25 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
 /* ─── Section ──────────────────────────────────────────── */
 
 export default function Projects() {
+  const payload = [
+    { key: 'total', value: String(projects.length) },
+    { key: 'first', value: projects[0].title },
+    { key: 'stack', value: 'Laravel · Vue.js · React' },
+    { key: 'status', value: 'live' },
+  ];
+
   return (
-    <section id="projects" aria-labelledby="projects-heading" className="py-24 md:py-32">
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 lg:px-12">
+    <section
+      id="projects"
+      aria-labelledby="projects-heading"
+      className="motion-band relative isolate py-24 md:py-32"
+    >
+      <div className="mx-auto max-w-[1920px] px-5 sm:px-8 lg:px-16">
         <SectionHeading
           label="Selected work"
-          title={<span id="projects-heading">Projects.</span>}
+          title="Projects."
           description={`${projects.length} products I have shipped — what each one does, who it is for, and where to try it.`}
+          id="projects-heading"
           className="mb-12 md:mb-16"
         />
 
@@ -100,7 +113,7 @@ export default function Projects() {
             {/* Themes — link to the themes page at the bottom of Projects */}
             <Link
               href="/themes"
-              className="group grid gap-x-12 gap-y-6 py-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink md:py-14 lg:grid-cols-12 lg:items-center"
+              className="group grid gap-x-12 gap-y-8 py-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink md:py-14 lg:grid-cols-12 lg:items-center"
             >
               <div className="lg:col-span-7">
                 <div className="relative overflow-hidden rounded-sm border border-border-subtle bg-bg-surface">
@@ -118,22 +131,43 @@ export default function Projects() {
 
               <div className="lg:col-span-5">
                 <p className="editorial-label mb-3">Design work</p>
-                <h3 className="font-display text-2xl font-light tracking-[-0.02em] text-text-primary md:text-3xl">
+                <h3 className="font-display text-[24px] font-normal leading-[1.18] text-text-primary md:text-[32px]">
                   Themes
                 </h3>
-                <p className="mt-4 max-w-md text-sm leading-[1.75] text-text-secondary">
+                <p className="mt-4 max-w-md text-base leading-[1.63] text-text-secondary">
                   Website themes I designed and deployed. Open the page to see the theme details
                   and visit the live site.
                 </p>
-                <span className="editorial-link mt-6 inline-flex text-sm font-medium text-text-primary">
+                <span className="editorial-link group/link mt-6 inline-flex items-center gap-2 font-mono text-[12px] font-bold uppercase">
                   Explore themes
                   <ArrowRight
-                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                    className="h-3.5 w-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5"
                     aria-hidden
                   />
                 </span>
               </div>
             </Link>
+          </div>
+        </Reveal>
+
+        {/* ── JSON Payload Panel — the projects endpoint, as data ── */}
+        <Reveal delay={0.08}>
+          <div className="mt-14 grid gap-6 md:mt-16 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <p className="editorial-label mb-3">Payload</p>
+              <p className="max-w-sm text-base leading-[1.63] text-text-secondary">
+                Every project on this page comes from one typed list. The console below reads the
+                same source.
+              </p>
+            </div>
+            <div className="lg:col-span-8">
+              <JsonPayloadPanel
+                method="GET"
+                path="/projects"
+                status="200 OK"
+                entries={payload}
+              />
+            </div>
           </div>
         </Reveal>
       </div>

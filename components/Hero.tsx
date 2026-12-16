@@ -1,5 +1,8 @@
 import Image from 'next/image';
-import { ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { AnimatedHeadline } from '@/components/AnimatedHeadline';
+import { ScanField } from '@/components/ScanField';
+import { buttonStyles } from '@/components/ui/button';
 
 const techStack = ['Laravel', 'React', 'Next.js', 'Vue.js', 'TypeScript', 'MySQL'];
 
@@ -10,59 +13,56 @@ export default function Hero() {
   return (
     <section
       aria-labelledby="hero-heading"
-      className="relative overflow-hidden pt-28 pb-16 sm:pt-32 lg:flex lg:min-h-[92vh] lg:items-center lg:pt-24 lg:pb-20"
+      className="relative isolate flex min-h-[640px] overflow-hidden bg-bg-base pb-16 pt-32 sm:pt-36 lg:min-h-[1000px] lg:items-end lg:pb-24 lg:pt-40"
     >
-      <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-12">
-        {/* ── Left — typography (columns 1–7) ── */}
+      <ScanField />
+
+      <div className="relative mx-auto grid w-full max-w-[1920px] grid-cols-1 items-end gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-16">
+        {/* ── Left — the statement (columns 1–7) ── */}
         <div className="flex flex-col items-start lg:col-span-7">
-          <p className="editorial-label rise-in mb-6" style={delay(0)}>
+          <p className="rise-in editorial-label mb-7" style={delay(0)}>
             Software engineer · Full-stack
           </p>
 
-          {/* Name — the dominant typographic object */}
-          <h1
-            id="hero-heading"
-            className="rise-in font-display text-[clamp(3rem,9vw,6.75rem)] font-light leading-[var(--leading-display)] tracking-[var(--tracking-display)] text-text-primary"
-            style={delay(60)}
-          >
-            Jobel Golde.
+          {/* Name — the dominant typographic object. Lemon on the first word. */}
+          <h1 id="hero-heading" className="rise-in hifi-display" style={delay(60)}>
+            <AnimatedHeadline text="Jobel Golde." accentWords={1} delay={60} stagger={70} />
           </h1>
+
+          {/* Positioning statement */}
+          <p
+            className="rise-in mt-8 max-w-2xl font-display text-[clamp(1.5rem,2.6vw,2.5rem)] font-normal leading-[1.12] tracking-normal text-text-primary"
+            style={delay(320)}
+          >
+            <AnimatedHeadline
+              text="Systems that stay boring under load."
+              accentWords={1}
+              delay={320}
+              stagger={26}
+            />
+          </p>
 
           {/* What I do — one concrete line, no marketing copy */}
           <p
-            className="rise-in mt-6 max-w-md text-lg leading-[1.5] text-text-secondary"
-            style={delay(140)}
+            className="rise-in mt-7 max-w-xl text-base leading-[1.63] text-text-secondary"
+            style={delay(520)}
           >
-            I build full-stack web apps with Laravel, Vue, and React — the kind of
-            systems that stay boring under load.
+            Full-stack developer building web applications with Laravel, Vue.js, React and
+            Next.js — for schools, barangays and small teams.
           </p>
 
-          <p
-            className="rise-in mt-5 flex items-center gap-2 text-sm text-text-tertiary"
-            style={delay(200)}
-          >
-            <MapPin className="h-3.5 w-3.5" aria-hidden />
-            Sorsogon, Philippines
-          </p>
-
-          {/* CTAs — one compact solid button + one text link */}
+          {/* CTAs — one Lemon Block Button plus a quiet text link */}
           <div
             className="rise-in mt-10 flex flex-wrap items-center gap-x-7 gap-y-4"
-            style={delay(260)}
+            style={delay(620)}
           >
-            <a
-              href="#projects"
-              className="group inline-flex min-h-11 items-center gap-2 rounded-sm bg-ink px-6 py-3 text-sm font-medium text-white transition-colors duration-200 hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
-            >
+            <a href="#projects" className={buttonStyles('primary', 'md')}>
               See projects
-              <ArrowRight
-                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-                aria-hidden
-              />
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden />
             </a>
             <a
               href="#contact"
-              className="editorial-link group min-h-11 items-center py-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+              className="editorial-link group min-h-11 items-center py-3 font-mono text-[12px] font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
             >
               Get in touch
               <span
@@ -77,13 +77,13 @@ export default function Hero() {
           {/* Stack — quiet mono tags */}
           <ul
             aria-label="Core technologies"
-            className="rise-in mt-12 flex flex-wrap items-center gap-x-2 gap-y-2"
-            style={delay(320)}
+            className="rise-in mt-12 flex flex-wrap items-center gap-2"
+            style={delay(700)}
           >
             {techStack.map((tech) => (
               <li
                 key={tech}
-                className="border border-border-subtle bg-bg-surface px-2.5 py-1 font-mono text-[11px] tracking-wide text-text-secondary"
+                className="border border-border-subtle px-2.5 py-1 font-mono text-[11px] leading-[1.45] text-text-secondary"
               >
                 {tech}
               </li>
@@ -91,11 +91,10 @@ export default function Hero() {
           </ul>
         </div>
 
-        {/* ── Right — one dominant visual (columns 8–12) ── */}
+        {/* ── Right — the portrait plate (columns 8–12) ── */}
         <div className="rise-in lg:col-span-5" style={delay(180)}>
-          <figure className="relative mx-auto w-full max-w-[400px] lg:max-w-none lg:-translate-y-2 lg:translate-x-2">
-            {/* Single dominant visual — settles gently under a fine pointer */}
-            <div className="hero-portrait overflow-hidden rounded-sm">
+          <figure className="relative mx-auto w-full max-w-[420px] lg:max-w-none">
+            <div className="border border-border-subtle bg-bg-surface">
               <Image
                 src="/profile.png"
                 alt="Portrait of Jobel V. Golde"
@@ -106,9 +105,9 @@ export default function Hero() {
                 className="h-auto w-full object-cover"
               />
             </div>
-            <figcaption className="editorial-label mt-3 flex items-center justify-between">
+            <figcaption className="flex items-center justify-between gap-4 border-x border-b border-border-subtle bg-bg-surface px-4 py-2.5 font-mono text-[11px] uppercase leading-[1.45] tracking-[var(--tracking-label)] text-text-tertiary">
               <span>Jobel V. Golde</span>
-              <span aria-hidden>Bulan, Sorsogon ↗</span>
+              <span>Sorsogon, Philippines</span>
             </figcaption>
           </figure>
         </div>

@@ -14,7 +14,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       <div className="space-y-1.5">
         <label
           htmlFor={textareaId}
-          className="block text-sm font-medium text-text-secondary"
+          className="block font-ui text-[14px] font-semibold uppercase leading-[1.45] text-text-secondary"
         >
           {label}
           {required && <span className="text-danger ml-0.5" aria-hidden>*</span>}
@@ -24,9 +24,9 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           id={textareaId}
           required={required}
           className={cn(
-            'w-full rounded-md border border-border-subtle bg-bg-base px-4 py-3 text-sm text-text-primary',
-            'placeholder:text-text-faint resize-none min-h-[120px]',
-            'transition-colors duration-[var(--duration-fast)]',
+            'w-full rounded-sm border border-border-subtle bg-bg-surface px-4 py-3 text-base text-text-primary',
+            'placeholder:text-text-faint resize-none min-h-[140px]',
+            'transition-colors duration-[180ms]',
             'focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink',
             error && 'border-danger focus:border-danger focus:ring-danger',
             className,

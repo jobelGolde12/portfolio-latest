@@ -5,20 +5,19 @@ import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-/* ── Custom marker — quiet ink dot with rose ring ── */
+/* ── Custom marker — Lemon Signal node on a hairline ring ── */
 const markerIcon = L.divIcon({
   className: '',
   html: `<div style="
-    width: 14px; height: 14px;
-    background: #111111;
-    border: 2px solid #ffffff;
-    outline: 2px solid #d96c92;
+    width: 12px; height: 12px;
+    background: #f2ff66;
+    border: 1px solid #000000;
+    outline: 2px solid rgba(242, 255, 102, 0.45);
     border-radius: 50%;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   "></div>`,
-  iconSize: [14, 14],
-  iconAnchor: [7, 7],
-  popupAnchor: [0, -10],
+  iconSize: [12, 12],
+  iconAnchor: [6, 6],
+  popupAnchor: [0, -8],
 });
 
 /* ── Sorsogon State University - Bulan Campus coordinates ── */
@@ -54,7 +53,8 @@ export default function MapView() {
         className="h-[220px] w-full sm:h-[260px] md:h-[300px]"
       >
         <MapResizer />
-        {/* Standard OpenStreetMap tiles — neutral colors that sit quietly on the white canvas */}
+        {/* Standard OpenStreetMap tiles, inverted and desaturated so the map
+            sits inside the black canvas instead of punching a white hole in it. */}
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -65,10 +65,10 @@ export default function MapView() {
 
       {/* Bottom bar with location label & attribution */}
       <div className="flex items-center justify-between gap-2 border-t border-border-subtle bg-bg-surface px-4 py-2.5">
-        <span className="font-mono text-[11px] tracking-wider text-text-secondary">
+        <span className="font-mono text-[11px] leading-[1.45] tracking-[var(--tracking-label)] text-text-secondary">
           Sorsogon State University – Bulan Campus
         </span>
-        <span className="font-mono text-[9px] tracking-wider text-text-faint">
+        <span className="font-mono text-[9px] leading-[1.45] tracking-[var(--tracking-label)] text-text-faint">
           ©{' '}
           <a
             href="https://www.openstreetmap.org/copyright"

@@ -89,12 +89,12 @@ export function Dialog({ open, onClose, children, className, ariaLabel }: Dialog
         >
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-ink/40"
+            className="absolute inset-0 bg-black/75"
             onClick={onClose}
             aria-hidden="true"
           />
 
-          {/* Content — inherits the page's editorial light theme */}
+          {/* Content — HIFI console panel: hairline-framed, square, no shadow */}
           <motion.div
             ref={dialogRef}
             tabIndex={-1}
@@ -103,7 +103,7 @@ export function Dialog({ open, onClose, children, className, ariaLabel }: Dialog
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
             transition={{ duration: DURATION.fast, ease: EASE_OUT }}
             className={cn(
-              'relative z-10 w-full max-w-lg rounded-sm border border-border-subtle bg-bg-base shadow-lg',
+              'relative z-10 w-full max-w-lg rounded-sm border border-border-strong bg-bg-surface',
               className,
             )}
           >

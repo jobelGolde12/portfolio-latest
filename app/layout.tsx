@@ -1,13 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { GeistSans } from 'geist/font/sans';
-import { GeistMono } from 'geist/font/mono';
+import { spaceGrotesk, spaceMono } from './fonts';
 import './globals.css';
 import Shell from '@/components/Shell';
 import JsonLd from '@/components/JsonLd';
 import { SITE_CONFIG } from '@/lib/seo';
-
-const geistSans = GeistSans;
-const geistMono = GeistMono;
 
 const { baseUrl, siteName, tagline, description, locale, ogImage, ogImageDimensions } =
   SITE_CONFIG;
@@ -71,7 +67,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#ffffff',
+  themeColor: '#000000',
 };
 
 export default function RootLayout({
@@ -82,7 +78,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth" data-scroll-behavior="smooth">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} font-ui antialiased min-h-screen`}
+        className={`${spaceGrotesk.variable} ${spaceMono.variable} font-ui antialiased min-h-screen`}
       >
         {/* Structured data for search engines (JSON-LD) */}
         <JsonLd />

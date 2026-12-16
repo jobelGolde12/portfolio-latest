@@ -16,7 +16,8 @@ describe('Button', () => {
 
   it('applies secondary and ghost variants', () => {
     const { container, rerender } = render(<Button variant="secondary">Secondary</Button>);
-    expect(container.firstChild).toHaveClass('border-border-strong');
+    // HIFI White Outline Button — a 1px Paper White border.
+    expect(container.firstChild).toHaveClass('border-text-primary');
 
     rerender(<Button variant="ghost">Ghost</Button>);
     expect(container.firstChild).toHaveClass('bg-transparent');
