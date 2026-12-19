@@ -58,7 +58,7 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
             href={primary.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-[42px] items-center gap-2 rounded-sm border border-ink bg-ink px-6 font-ui text-[12px] font-semibold uppercase text-on-ink transition-colors duration-[180ms] hover:border-white hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
+            className="inline-flex h-[42px] items-center gap-2 rounded-sm border border-ink bg-ink px-6 font-ui text-[12px] font-medium text-on-ink transition-colors duration-[180ms] hover:border-white hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
           >
             {primary.label}
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
@@ -68,7 +68,7 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
               href={secondary.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="editorial-link group min-h-11 items-center py-2 font-mono text-[12px] font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
+              className="editorial-link group min-h-11 items-center py-2 font-mono text-[12px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
             >
               {secondary.label} ↗
             </a>
@@ -123,7 +123,7 @@ export default function Projects() {
                       alt={`${themes[0].name} — theme preview`}
                       fill
                       sizes="(max-width: 1024px) 92vw, 720px"
-                      className="object-cover transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-[1.015]"
+                      className="object-cover"
                     />
                   </div>
                 </div>
@@ -138,7 +138,7 @@ export default function Projects() {
                   Website themes I designed and deployed. Open the page to see the theme details
                   and visit the live site.
                 </p>
-                <span className="editorial-link group/link mt-6 inline-flex items-center gap-2 font-mono text-[12px] font-bold uppercase">
+                <span className="editorial-link group/link mt-6 inline-flex items-center gap-2 font-mono text-[12px] font-medium">
                   Explore themes
                   <ArrowRight
                     className="h-3.5 w-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5"

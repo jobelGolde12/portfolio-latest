@@ -14,7 +14,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       <div className="space-y-1.5">
         <label
           htmlFor={textareaId}
-          className="block font-ui text-[14px] font-semibold uppercase leading-[1.45] text-text-secondary"
+          className="block font-ui text-[14px] font-medium leading-[1.45] text-text-secondary"
         >
           {label}
           {required && <span className="text-danger ml-0.5" aria-hidden>*</span>}

@@ -16,7 +16,6 @@
   --color-bg-surface: #121212; /* Smoked Glass — white at 7% on black */
   --color-bg-surface-2: #1a1a1a; /* Lifted Charcoal — white at 10% */
   --color-bg-overlay: rgba(2, 2, 2, 0.86); /* Footer Obsidian — header fade */
-  --color-bg-glass: rgba(255, 255, 255, 0.071); /* Smoked Glass over photography */
   --color-ink: #f2ff66; /* Lemon Signal — the only chromatic colour */
   --color-ink-contrast: #191314; /* Aubergine Ink — text sitting on Lemon */
   --color-on-ink: #000000; /* Void Black — labels sitting on Lemon */
@@ -68,7 +67,6 @@
 
   --tracking-tight: 0px;
   --tracking-display: 0px;
-  --tracking-label: 0.14em; /* micro mono labels only */
   --tracking-normal: 0px;
 
   /* ── Spacing (4px base unit) ──────────────────────────────────────────── */
@@ -100,7 +98,6 @@
   --shadow-sm: none;
   --shadow-md: none;
   --shadow-lg: none;
-  --shadow-glint: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
 
   /* ── Motion ───────────────────────────────────────────────────────────── */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -119,7 +116,6 @@
   --color-bg-surface: var(--color-bg-surface);
   --color-bg-surface-2: var(--color-bg-surface-2);
   --color-bg-overlay: var(--color-bg-overlay);
-  --color-bg-glass: var(--color-bg-glass);
   --color-ink: var(--color-ink);
   --color-ink-contrast: var(--color-ink-contrast);
   --color-on-ink: var(--color-on-ink);
@@ -217,24 +213,22 @@ section[id] {
   text-wrap: pretty;
 }
 
-/* Micro eyebrow label — Space Mono, uppercase, quiet */
+/* Micro label — Space Mono 11px, sentence case, quiet */
 .editorial-label {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 400;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--color-text-tertiary);
 }
 
-/* Uppercase grotesk label — Space Grotesk 600, per the type scale */
+/* Grotesk label — Space Grotesk 500, sentence case */
 .hifi-label {
   font-family: var(--font-ui);
   font-size: var(--text-label);
-  font-weight: 600;
+  font-weight: 500;
   line-height: var(--leading-label);
   letter-spacing: 0;
-  text-transform: uppercase;
   color: var(--color-text-primary);
 }
 
@@ -252,12 +246,6 @@ section[id] {
 
 .hairline {
   border-color: var(--color-border-subtle);
-}
-
-/* Smoked glass panel — white at 7% with a 1px top glint */
-.smoked-panel {
-  background: var(--color-bg-glass);
-  box-shadow: var(--shadow-glint);
 }
 
 /* ── Character-by-character headline reveal ──────────────────────────────── */
@@ -300,78 +288,22 @@ section[id] {
   animation-delay: var(--rise-delay, 0ms);
 }
 
-/* ── Hero scan lines ─────────────────────────────────────────────────────── */
-@keyframes dash-stream {
-  0% {
-    transform: translate3d(0, 0, 0);
-    opacity: 0;
-  }
-  8% {
-    opacity: 0.85;
-  }
-  82% {
-    opacity: 0.85;
-  }
-  100% {
-    transform: translate3d(-110vw, 0, 0);
-    opacity: 0;
-  }
-}
-
-.scan-dash {
-  position: absolute;
-  left: 100%;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.9) 18%,
-    rgba(255, 255, 255, 0.9) 82%,
-    transparent
-  );
-  animation: dash-stream var(--dash-duration, 7s) linear infinite;
-  animation-delay: var(--dash-delay, 0s);
-  will-change: transform, opacity;
-}
-
-/* Faint columns of block characters flickering behind headlines */
-@keyframes glyph-flicker {
-  0%,
-  100% {
-    opacity: 0.05;
-  }
-  45% {
-    opacity: 0.14;
-  }
-  70% {
-    opacity: 0.07;
-  }
-}
-
+/* Static columns of block characters behind headlines */
 .glyph-column {
   position: absolute;
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1.35;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.07em;
   color: var(--color-text-primary);
+  opacity: 0.08;
   white-space: pre;
   pointer-events: none;
-  animation: glyph-flicker 6s steps(1, end) infinite;
 }
 
 /* ── Warm motion-blur band ───────────────────────────────────────────────── */
 /* The only atmosphere in the system: deep red, rust and amber city-light
    streaks, drawn in CSS so no stock photography is required. */
-@keyframes band-drift {
-  from {
-    transform: translate3d(-2%, 0, 0) scale(1.02);
-  }
-  to {
-    transform: translate3d(2%, 2%, 0) scale(1.06);
-  }
-}
-
 .motion-band {
   position: relative;
   isolation: isolate;
@@ -389,7 +321,6 @@ section[id] {
     radial-gradient(40% 65% at 72% 40%, rgba(206, 96, 24, 0.42), transparent 72%),
     radial-gradient(55% 60% at 45% 88%, rgba(120, 22, 16, 0.5), transparent 72%);
   filter: blur(28px);
-  animation: band-drift 24s ease-in-out infinite alternate;
 }
 
 .motion-band::after {
@@ -463,23 +394,6 @@ section[id] {
 .leaflet-control-attribution a {
   color: var(--color-text-secondary) !important;
 }
-@keyframes signalPulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.55;
-    transform: scale(1.15);
-  }
-}
-
-.animate-signal-pulse {
-  animation: signalPulse var(--duration-base, 2200ms) ease-in-out infinite;
-  animation-duration: 2.4s;
-}
-
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;

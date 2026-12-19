@@ -25,12 +25,12 @@ export function Badge({ status, label, className }: BadgeProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-2 font-mono text-[11px] uppercase leading-[1.45] tracking-[var(--tracking-label)]',
+        'inline-flex items-center gap-2 font-mono text-[11px] leading-[1.45] tracking-normal',
         config.text,
         className,
       )}
     >
-      <span className={cn('h-1.5 w-1.5 rounded-full animate-signal-pulse', config.dot)} aria-hidden />
+      <span className={cn('h-1.5 w-1.5 rounded-full', config.dot)} aria-hidden />
       {label}
     </span>
   );

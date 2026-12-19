@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+<!--
+  Fontconfig configuration for the brand-asset generators.
+
+  It extends the system configuration with the repository's `fonts/` folder so
+  librsvg (sharp's SVG renderer) can draw with Space Grotesk and Space Mono
+  without installing anything system-wide.
+
+  `prefix="cwd"` resolves against the working directory, which npm scripts
+  always set to the package root.
+-->
+<fontconfig>
+  <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
+  <include ignore_missing="yes">/usr/local/etc/fonts/fonts.conf</include>
+
+  <dir prefix="cwd">fonts</dir>
+
+  <!-- Cache in the user's XDG cache so nothing is written into the repo. -->
+  <cachedir prefix="xdg">fontconfig</cachedir>
+  <cachedir prefix="xdg">fonts</cachedir>
+</fontconfig>

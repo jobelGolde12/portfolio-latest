@@ -157,7 +157,7 @@ export default function Contact() {
               <button
                 type="button"
                 onClick={copyEmail}
-                className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-border-subtle px-4 py-2.5 font-mono text-[12px] font-bold uppercase text-text-secondary transition-colors duration-[180ms] hover:border-ink hover:text-accent-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
+                className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-border-subtle px-4 py-2.5 font-mono text-[12px] font-medium text-text-secondary transition-colors duration-[180ms] hover:border-ink hover:text-accent-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
               >
                 {copied ? (
                   <Check className="h-3.5 w-3.5 text-accent-signal" aria-hidden />
@@ -169,7 +169,7 @@ export default function Contact() {
               <a
                 href="/jobel-golde-resume.pdf"
                 download
-                className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-border-subtle px-4 py-2.5 font-mono text-[12px] font-bold uppercase text-text-secondary transition-colors duration-[180ms] hover:border-ink hover:text-accent-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
+                className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-border-subtle px-4 py-2.5 font-mono text-[12px] font-medium text-text-secondary transition-colors duration-[180ms] hover:border-ink hover:text-accent-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
               >
                 <FileDown className="h-3.5 w-3.5" aria-hidden />
                 Download résumé

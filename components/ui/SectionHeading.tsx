@@ -36,8 +36,8 @@ export function SectionHeading({
         <p className="editorial-label">{label}</p>
       </div>
       <div className="lg:col-span-8">
-        <h2 id={id} className="section-title">
-          <AnimatedHeadline text={title} accentWords={accentWords} />
+        <h2 id={id} className="section-title" aria-label={title}>
+          <AnimatedHeadline text={title} accentWords={accentWords} labelOnly />
         </h2>
         {description && <p className="section-lead mt-5 max-w-xl">{description}</p>}
       </div>

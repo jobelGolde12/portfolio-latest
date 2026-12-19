@@ -25,8 +25,14 @@ export default function Hero() {
           </p>
 
           {/* Name — the dominant typographic object. Lemon on the first word. */}
-          <h1 id="hero-heading" className="rise-in hifi-display" style={delay(60)}>
-            <AnimatedHeadline text="Jobel Golde." accentWords={1} delay={60} stagger={70} />
+          <h1 id="hero-heading" className="rise-in hifi-display" aria-label="Jobel Golde.">
+            <AnimatedHeadline
+              text="Jobel Golde."
+              accentWords={1}
+              delay={60}
+              stagger={70}
+              labelOnly
+            />
           </h1>
 
           {/* Positioning statement */}
@@ -62,7 +68,7 @@ export default function Hero() {
             </a>
             <a
               href="#contact"
-              className="editorial-link group min-h-11 items-center py-3 font-mono text-[12px] font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
+              className="editorial-link group min-h-11 items-center py-3 font-mono text-[12px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
             >
               Get in touch
               <span
@@ -105,7 +111,7 @@ export default function Hero() {
                 className="h-auto w-full object-cover"
               />
             </div>
-            <figcaption className="flex items-center justify-between gap-4 border-x border-b border-border-subtle bg-bg-surface px-4 py-2.5 font-mono text-[11px] uppercase leading-[1.45] tracking-[var(--tracking-label)] text-text-tertiary">
+            <figcaption className="flex items-center justify-between gap-4 border-x border-b border-border-subtle bg-bg-surface px-4 py-2.5 font-mono text-[11px] leading-[1.45] tracking-normal text-text-tertiary">
               <span>Jobel V. Golde</span>
               <span>Sorsogon, Philippines</span>
             </figcaption>

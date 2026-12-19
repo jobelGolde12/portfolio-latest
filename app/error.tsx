@@ -16,15 +16,12 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
+    <div className="flex min-h-screen flex-col items-center justify-center px-5 text-center">
       <p className="editorial-label text-danger">Something went wrong</p>
-      <h1
-        className="mt-5 font-display font-light leading-[1.05] tracking-[-0.03em] text-text-primary"
-        style={{ fontSize: 'var(--text-4xl)' }}
-      >
+      <h1 className="mt-6 font-display text-[clamp(1.75rem,4vw,2.5rem)] font-normal leading-[1.12] text-text-primary">
         This page hit an error
       </h1>
-      <p className="mt-6 max-w-md text-sm leading-[1.8] text-text-secondary">
+      <p className="mt-6 max-w-md text-base leading-[1.63] text-text-secondary">
         An unexpected error occurred while rendering this page. Try again — or
         head back to the homepage.
       </p>
@@ -33,13 +30,13 @@ export default function Error({
         <button
           type="button"
           onClick={reset}
-          className="inline-flex min-h-11 items-center rounded-sm bg-ink px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+          className="inline-flex h-[42px] items-center rounded-sm border border-ink bg-ink px-6 font-ui text-[12px] font-medium text-on-ink transition-colors duration-[180ms] hover:border-white hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
         >
           Try again
         </button>
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center rounded-sm border border-border-strong px-6 py-3 text-sm font-medium text-text-primary transition-colors hover:bg-bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+          className="inline-flex h-[42px] items-center rounded-sm border border-text-primary bg-transparent px-6 font-ui text-[12px] font-medium text-text-primary transition-colors duration-[180ms] hover:bg-bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
         >
           Back home
         </Link>

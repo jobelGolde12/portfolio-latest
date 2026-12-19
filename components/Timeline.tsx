@@ -28,7 +28,7 @@ function CompliancePanel({
   return (
     <li
       className={[
-        'relative border border-border-subtle bg-bg-surface/70 p-8 backdrop-blur-[2px] transition-colors duration-200 hover:border-border-strong md:p-8',
+        'relative border border-border-subtle bg-bg-surface p-8 transition-colors duration-200 hover:border-border-strong md:p-8',
         // Stagger: alternate panels step in from the right.
         index % 2 === 1 ? 'lg:ml-16' : '',
       ].join(' ')}

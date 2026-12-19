@@ -17,11 +17,12 @@ interface LogsResponse {
   logs: LogEntry[];
 }
 
+/** Status colour follows the HIFI palette — Lemon for healthy, warm for not. */
 function statusColor(status: number): string {
-  if (status >= 500) return 'text-red-400';
-  if (status >= 400) return 'text-amber-400';
-  if (status >= 300) return 'text-blue-400';
-  return 'text-green-400';
+  if (status >= 500) return 'text-danger';
+  if (status >= 400) return 'text-warning';
+  if (status >= 300) return 'text-text-tertiary';
+  return 'text-accent-signal';
 }
 
 function formatTimestamp(ts: string): string {
@@ -67,30 +68,31 @@ export default function ProxyLogsPage() {
   }, [autoRefresh]);
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-12">
-      <div className="mb-8 flex items-center justify-between">
+    <main className="mx-auto max-w-[1920px] px-5 py-12 sm:px-8 lg:px-16">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-light tracking-tight text-text-primary">
+          <p className="editorial-label">Console</p>
+          <h1 className="mt-3 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-normal leading-[1.12] text-text-primary">
             Proxy Request Logs
           </h1>
-          <p className="mt-1 text-sm text-text-secondary">
+          <p className="mt-3 font-mono text-[11px] leading-[1.45] text-text-tertiary">
             Last {data?.count ?? 0} requests · In-memory buffer (max 200)
           </p>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <button
             onClick={() => setAutoRefresh(!autoRefresh)}
-            className={`rounded-sm px-3 py-1.5 text-xs font-mono transition-colors ${
+            className={`rounded-sm border px-3 py-1.5 font-mono text-[11px] leading-[1.45] transition-colors ${
               autoRefresh
-                ? 'bg-green-900/30 text-green-400 border border-green-800'
-                : 'bg-bg-surface text-text-secondary border border-border-subtle'
+                ? 'border-ink bg-ink text-ink-contrast'
+                : 'border-border-subtle bg-transparent text-text-secondary'
             }`}
           >
             {autoRefresh ? '● Live' : '○ Paused'}
           </button>
           <button
             onClick={fetchLogs}
-            className="rounded-sm bg-ink px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-black"
+            className="rounded-sm border border-text-primary bg-transparent px-3 py-1.5 font-mono text-[11px] leading-[1.45] text-text-primary transition-colors hover:bg-bg-surface-2"
           >
             Refresh
           </button>
@@ -98,17 +100,17 @@ export default function ProxyLogsPage() {
       </div>
 
       {error && (
-        <div className="mb-6 rounded-sm border border-red-800 bg-red-900/20 p-4 text-sm text-red-400">
+        <div className="mb-6 rounded-sm border border-danger/40 bg-danger/[0.06] p-4 font-mono text-[13px] leading-[1.45] text-danger">
           Failed to fetch logs: {error}
         </div>
       )}
 
       {loading ? (
-        <div className="py-20 text-center text-sm text-text-tertiary">
+        <div className="py-20 text-center font-mono text-[13px] text-text-tertiary">
           Loading logs…
         </div>
       ) : !data || data.logs.length === 0 ? (
-        <div className="py-20 text-center text-sm text-text-tertiary">
+        <div className="py-20 text-center font-mono text-[13px] text-text-tertiary">
           No proxy requests logged yet. Visit a project to generate traffic.
         </div>
       ) : (
@@ -116,22 +118,22 @@ export default function ProxyLogsPage() {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border-subtle bg-bg-surface">
-                <th className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider text-text-tertiary">
+                <th className="px-4 py-3 font-mono text-[11px] leading-[1.45] tracking-normal text-text-tertiary">
                   Time
                 </th>
-                <th className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider text-text-tertiary">
+                <th className="px-4 py-3 font-mono text-[11px] leading-[1.45] tracking-normal text-text-tertiary">
                   IP
                 </th>
-                <th className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider text-text-tertiary">
+                <th className="px-4 py-3 font-mono text-[11px] leading-[1.45] tracking-normal text-text-tertiary">
                   Host
                 </th>
-                <th className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider text-text-tertiary">
+                <th className="px-4 py-3 font-mono text-[11px] leading-[1.45] tracking-normal text-text-tertiary">
                   Status
                 </th>
-                <th className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider text-text-tertiary">
+                <th className="px-4 py-3 font-mono text-[11px] leading-[1.45] tracking-normal text-text-tertiary">
                   Latency
                 </th>
-                <th className="px-4 py-3 font-mono text-[11px] uppercase tracking-wider text-text-tertiary">
+                <th className="px-4 py-3 font-mono text-[11px] leading-[1.45] tracking-normal text-text-tertiary">
                   Target
                 </th>
               </tr>
@@ -143,20 +145,20 @@ export default function ProxyLogsPage() {
                 .map((log, i) => (
                   <tr
                     key={`${log.timestamp}-${i}`}
-                    className="border-b border-border-subtle last:border-0 hover:bg-bg-surface/50"
+                    className="border-b border-border-subtle last:border-0 hover:bg-bg-surface/60"
                   >
-                    <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-text-secondary">
+                    <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[11px] leading-[1.45] text-text-secondary">
                       {formatTimestamp(log.timestamp)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-text-tertiary">
+                    <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[11px] leading-[1.45] text-text-tertiary">
                       {log.ip}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-2.5 text-xs text-text-primary">
+                    <td className="whitespace-nowrap px-4 py-2.5 text-[13px] leading-[1.45] text-text-primary">
                       {log.hostname}
                     </td>
                     <td className="whitespace-nowrap px-4 py-2.5">
                       <span
-                        className={`font-mono text-xs font-medium ${statusColor(log.status)}`}
+                        className={`font-mono text-[11px] leading-[1.45] ${statusColor(log.status)}`}
                       >
                         {log.status}
                         {log.error && (
@@ -166,11 +168,11 @@ export default function ProxyLogsPage() {
                         )}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs text-text-secondary">
+                    <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[11px] leading-[1.45] text-text-secondary">
                       {log.latencyMs}ms
                     </td>
                     <td
-                      className="max-w-xs truncate px-4 py-2.5 font-mono text-xs text-text-tertiary"
+                      className="max-w-xs truncate px-4 py-2.5 font-mono text-[11px] leading-[1.45] text-text-tertiary"
                       title={log.target}
                     >
                       {truncateUrl(log.target)}

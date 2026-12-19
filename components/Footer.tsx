@@ -38,8 +38,8 @@ export default function Footer() {
             </p>
 
             {/* Status dot — the one Lemon Signal point in the footer */}
-            <p className="mt-6 inline-flex items-center gap-2 font-mono text-[11px] uppercase leading-[1.45] tracking-[var(--tracking-label)] text-text-tertiary">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent-signal animate-signal-pulse" aria-hidden />
+            <p className="mt-6 inline-flex items-center gap-2 font-mono text-[11px] leading-[1.45] tracking-normal text-text-tertiary">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent-signal" aria-hidden />
               Available for work
             </p>
           </div>
@@ -124,7 +124,7 @@ export default function Footer() {
       <div className="overflow-hidden border-t border-border-subtle">
         <p
           aria-hidden
-          className="mx-auto max-w-[1920px] select-none px-5 py-6 font-display text-[clamp(3rem,13vw,11rem)] font-normal leading-[0.86] tracking-[-0.03em] text-text-primary sm:px-8 lg:px-16"
+          className="mx-auto max-w-[1920px] select-none px-5 py-6 font-display text-[clamp(3rem,13vw,11rem)] font-normal leading-[0.86] tracking-[-0.02em] text-text-primary sm:px-8 lg:px-16"
         >
           Jobel Golde
         </p>
@@ -132,7 +132,7 @@ export default function Footer() {
 
       {/* ── Bottom bar ── */}
       <div className="border-t border-border-subtle">
-        <div className="mx-auto flex max-w-[1920px] flex-col items-center justify-between gap-2 px-5 py-5 font-mono text-[11px] uppercase tracking-[var(--tracking-label)] text-text-faint sm:flex-row sm:px-8 lg:px-16">
+        <div className="mx-auto flex max-w-[1920px] flex-col items-center justify-between gap-2 px-5 py-5 font-mono text-[11px] tracking-normal text-text-faint sm:flex-row sm:px-8 lg:px-16">
           <p>&copy; {new Date().getFullYear()} Jobel V. Golde. All rights reserved.</p>
           <BackToTop />
         </div>

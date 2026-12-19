@@ -22,11 +22,11 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
  */
 const variantStyles: Record<ButtonVariant, string> = {
   primary:
-    'border border-ink bg-ink font-ui font-semibold uppercase text-on-ink hover:border-white hover:bg-white',
+    'border border-ink bg-ink font-ui font-medium text-on-ink hover:border-white hover:bg-white',
   secondary:
-    'border border-text-primary bg-transparent font-ui font-semibold uppercase text-text-primary hover:bg-bg-surface-2',
+    'border border-text-primary bg-transparent font-ui font-medium text-text-primary hover:bg-bg-surface-2',
   ghost: 'border border-transparent bg-transparent font-ui font-medium text-text-secondary hover:border-border-subtle hover:text-text-primary',
-  demo: 'border border-ink bg-ink font-mono font-bold uppercase text-ink-contrast hover:border-white hover:bg-white',
+  demo: 'border border-ink bg-ink font-mono font-medium text-ink-contrast hover:border-white hover:bg-white',
 };
 
 const sizeStyles: Record<ButtonSize, string> = {

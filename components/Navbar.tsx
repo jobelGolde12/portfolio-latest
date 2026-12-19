@@ -129,7 +129,7 @@ export default function Navbar({
               </span>
             </Link>
 
-            {/* Desktop nav — mono, uppercase, centred */}
+            {/* Desktop nav — mono, sentence case, centred */}
             <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
               {NAV_LINKS.map((link) => {
                 const sectionId = link.href.replace('/#', '');
@@ -140,7 +140,7 @@ export default function Navbar({
                     href={link.href}
                     aria-current={isActive ? 'location' : undefined}
                     className={cn(
-                      'rounded-sm px-1 py-2 font-mono text-[13px] font-bold uppercase leading-[1] transition-colors duration-[180ms]',
+                      'rounded-sm px-1 py-2 font-mono text-[13px] font-medium leading-[1] transition-colors duration-[180ms]',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base',
                       isActive
                         ? 'text-accent-signal'
@@ -227,7 +227,7 @@ export default function Navbar({
                         onClick={closeMenu}
                         aria-current={isActive ? 'location' : undefined}
                         className={cn(
-                          'flex min-h-11 items-center justify-between font-mono text-[13px] font-bold uppercase leading-[1] transition-colors',
+                          'flex min-h-11 items-center justify-between font-mono text-[13px] font-medium leading-[1] transition-colors',
                           isActive
                             ? 'text-accent-signal'
                             : 'text-text-secondary hover:text-text-primary',
@@ -245,7 +245,7 @@ export default function Navbar({
                       href={GITHUB_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-sm border border-border-subtle font-mono text-[13px] font-bold uppercase text-text-primary transition-colors hover:border-border-strong"
+                      className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-sm border border-border-subtle font-mono text-[13px] font-medium text-text-primary transition-colors hover:border-border-strong"
                     >
                       <GithubIcon className="h-4 w-4" />
                       GitHub
@@ -253,7 +253,7 @@ export default function Navbar({
                     <a
                       href="mailto:jobelgolde45@gmail.com"
                       onClick={closeMenu}
-                      className="flex min-h-11 flex-1 items-center justify-center rounded-sm border border-ink bg-ink font-mono text-[13px] font-bold uppercase text-ink-contrast transition-colors hover:bg-white"
+                      className="flex min-h-11 flex-1 items-center justify-center rounded-sm border border-ink bg-ink font-mono text-[13px] font-medium text-ink-contrast transition-colors hover:bg-white"
                     >
                       Email me
                     </a>

@@ -23,7 +23,7 @@ function StaticMedia({ project }: { project: Project }) {
             alt={`${project.title} — preview of the application`}
             fill
             sizes="(max-width: 1024px) 92vw, 720px"
-            className="object-cover transition-transform duration-500 ease-[var(--ease-out)] group-hover:scale-[1.02]"
+            className="object-cover"
           />
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-bg-surface p-6 text-center">
@@ -35,7 +35,7 @@ function StaticMedia({ project }: { project: Project }) {
                 href={project.links.demo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-sm border border-ink bg-ink px-4 font-mono text-[12px] font-bold uppercase text-ink-contrast transition-colors duration-[180ms] hover:border-white hover:bg-white"
+                className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-sm border border-ink bg-ink px-4 font-mono text-[12px] font-medium text-ink-contrast transition-colors duration-[180ms] hover:border-white hover:bg-white"
               >
                 View website
                 <ExternalLink className="h-3 w-3" aria-hidden />
@@ -145,8 +145,8 @@ export function ProjectPreview({ project }: { project: Project }) {
           {/* Skeleton while the real site streams in */}
           {status === 'loading' && (
             <>
-              <div className="absolute inset-0 animate-pulse bg-bg-surface" aria-hidden />
-              <p className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-sm border border-border-subtle bg-bg-base px-3 py-1.5 font-mono text-[11px] uppercase tracking-[var(--tracking-label)] text-text-secondary">
+              <div className="absolute inset-0 bg-bg-surface" aria-hidden />
+              <p className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-sm border border-border-subtle bg-bg-base px-3 py-1.5 font-mono text-[11px] tracking-normal text-text-secondary">
                 Loading live preview…
               </p>
             </>
@@ -154,7 +154,7 @@ export function ProjectPreview({ project }: { project: Project }) {
 
           {/* View label once live */}
           {status === 'ready' && (
-            <p className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-sm border border-border-subtle bg-bg-base px-3 py-1.5 font-mono text-[11px] uppercase tracking-[var(--tracking-label)] text-text-primary">
+            <p className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-sm border border-border-subtle bg-bg-base px-3 py-1.5 font-mono text-[11px] tracking-normal text-text-primary">
               Live preview
             </p>
           )}

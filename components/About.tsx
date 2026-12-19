@@ -40,7 +40,7 @@ export default function About() {
               <p className="mt-2 text-base leading-[1.63] text-text-secondary">
                 {aboutContent.education.school}
               </p>
-              <p className="mt-3 font-mono text-[11px] uppercase leading-[1.45] tracking-[var(--tracking-label)] text-text-tertiary">
+              <p className="mt-3 font-mono text-[11px] leading-[1.45] tracking-normal text-text-tertiary">
                 {aboutContent.education.year}
               </p>
             </div>

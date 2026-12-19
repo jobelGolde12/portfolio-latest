@@ -41,7 +41,7 @@ export default function Services() {
               </a>
               <a
                 href="#projects"
-                className="editorial-link group min-h-11 items-center py-3 font-mono text-[12px] font-bold uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
+                className="editorial-link group min-h-11 items-center py-3 font-mono text-[12px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-bg-base"
               >
                 See the work
                 <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5">

@@ -65,10 +65,10 @@ export default function MapView() {
 
       {/* Bottom bar with location label & attribution */}
       <div className="flex items-center justify-between gap-2 border-t border-border-subtle bg-bg-surface px-4 py-2.5">
-        <span className="font-mono text-[11px] leading-[1.45] tracking-[var(--tracking-label)] text-text-secondary">
+        <span className="font-mono text-[11px] leading-[1.45] tracking-normal text-text-secondary">
           Sorsogon State University – Bulan Campus
         </span>
-        <span className="font-mono text-[9px] leading-[1.45] tracking-[var(--tracking-label)] text-text-faint">
+        <span className="font-mono text-[9px] leading-[1.45] tracking-normal text-text-faint">
           ©{' '}
           <a
             href="https://www.openstreetmap.org/copyright"
