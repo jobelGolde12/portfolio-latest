@@ -1,14 +1,19 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import CommandPalette from '@/components/CommandPalette';
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const [commandOpen, setCommandOpen] = useState(false);
+  const pathname = usePathname();
 
   const openCommand = useCallback(() => setCommandOpen(true), []);
   const closeCommand = useCallback(() => setCommandOpen(false), []);
+
+  // The homepage is a fullscreen 3D experience: no site chrome over the scene.
+  const immersive = pathname === '/';
 
   return (
     <>
@@ -20,8 +25,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         Skip to main content
       </a>
 
-      <Navbar onCommandPaletteOpen={openCommand} />
-      <CommandPalette open={commandOpen} onClose={closeCommand} />
+      {!immersive && <Navbar onCommandPaletteOpen={openCommand} />}
+      {!immersive && <CommandPalette open={commandOpen} onClose={closeCommand} />}
       <main id="main-content">{children}</main>
     </>
   );

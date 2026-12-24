@@ -21,6 +21,8 @@
     "*.{js,mjs,ts,tsx}": "eslint --fix"
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "@tailwindcss/postcss": "^4",
     "clsx": "^2.1.1",
     "geist": "^1.7.2",
@@ -32,7 +34,8 @@
     "react-dom": "19.2.4",
     "react-leaflet": "^5.0.0",
     "tailwind-merge": "^3.6.0",
-    "tailwindcss": "^4"
+    "tailwindcss": "^4",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
@@ -43,6 +46,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.1",
     "husky": "^9.1.7",

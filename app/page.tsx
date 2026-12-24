@@ -1,12 +1,5 @@
 import type { Metadata } from 'next';
-import Hero from '@/components/Hero';
-import About from '@/components/About';
-import Skills from '@/components/Skills';
-import Projects from '@/components/Projects';
-import Services from '@/components/Services';
-import Timeline from '@/components/Timeline';
-import Contact from '@/components/Contact';
-import Footer from '@/components/Footer';
+import Experience from '@/components/three/Experience';
 import { SITE_CONFIG } from '@/lib/seo';
 
 const { siteName, tagline, baseUrl, ogImage, ogImageDimensions } = SITE_CONFIG;
@@ -19,14 +12,14 @@ const { siteName, tagline, baseUrl, ogImage, ogImageDimensions } = SITE_CONFIG;
 export const metadata: Metadata = {
   title: siteName,
   description:
-    'Full-stack developer building systems that stay boring under load. Explore projects, skills, and experience in Laravel, Vue.js, React, and Next.js.',
+    'An interactive 3D portfolio. Talk to a real-time 3D version of Jobel Golde — full-stack developer working in Laravel, Vue, React and Next.js.',
   alternates: {
     canonical: baseUrl,
   },
   openGraph: {
     title: `${siteName} — ${tagline}`,
     description:
-      'Full-stack developer building systems that stay boring under load. BSIT student at Sorsogon State University.',
+      'An interactive 3D portfolio. Talk to a real-time 3D version of Jobel Golde, seated at his desk.',
     url: baseUrl,
     // Page-level openGraph replaces the layout's, so images must be repeated here.
     images: [
@@ -41,16 +34,5 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  return (
-    <>
-      <Hero />
-      <About />
-      <Skills />
-      <Projects />
-      <Services />
-      <Timeline />
-      <Contact />
-      <Footer />
-    </>
-  );
+  return <Experience />;
 }
