@@ -8,7 +8,7 @@ import {
   createHairStrands,
   createHeadGeometry,
 } from '@/lib/character/headGeometry';
-import { HAIR, SKIN_DEEP } from '@/lib/character/palette';
+import { HAIR, SKIN, SKIN_DEEP } from '@/lib/character/palette';
 import type { CharacterMotion } from '@/lib/character/store';
 import { createLipMaterial, createSkinMaterial } from '@/lib/three/materials';
 import { useQuality } from '@/lib/three/quality';
@@ -36,7 +36,7 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
   );
   const strands = useMemo(() => createHairStrands(profile.hairStrands), [profile.hairStrands]);
 
-  const skinMaterial = useMemo(() => createSkinMaterial(), []);
+  const skinMaterial = useMemo(() => createSkinMaterial(SKIN), []);
   const lipMaterial = useMemo(() => createLipMaterial(), []);
   const scleraMaterial = useMemo(
     () =>
@@ -412,6 +412,26 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
           </mesh>
         </group>
       ))}
+
+      {/* Glasses — thin black rims, matching the reference portrait */}
+      <group position={[0, 0.0155, 0.095]}>
+        {([-1, 1] as const).map((side) => (
+          <mesh key={`rim-${side}`} position={[side * 0.0335, 0, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.0205, 0.0012, 8, 32]} />
+            <meshStandardMaterial color="#0a0a0a" roughness={0.35} metalness={0.6} />
+          </mesh>
+        ))}
+        <mesh position={[0, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.001, 0.001, 0.022, 8]} />
+          <meshStandardMaterial color="#0a0a0a" roughness={0.35} metalness={0.6} />
+        </mesh>
+        {([-1, 1] as const).map((side) => (
+          <mesh key={`temple-${side}`} position={[side * 0.054, -0.002, -0.018]} rotation={[0, side * 0.15, 0]}>
+            <boxGeometry args={[0.0012, 0.002, 0.06]} />
+            <meshStandardMaterial color="#0a0a0a" roughness={0.35} metalness={0.6} />
+          </mesh>
+        ))}
+      </group>
 
       {/* Nose */}
       <mesh ref={noseBridge} material={skinMaterial} position={[0, 0.013, 0.094]} rotation={[-0.28, 0, 0]} castShadow>

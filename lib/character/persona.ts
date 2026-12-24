@@ -18,8 +18,11 @@ export interface PersonaTopic {
   links?: { label: string; href: string }[];
 }
 
-export const GREETING =
-  "Hi, I'm Jobel. Welcome to my interactive portfolio. Pick a topic below, or let me get back to work.";
+import { avatarScripts } from './avatarScripts';
+
+export const GREETING = avatarScripts.greeting.en;
+export const GREETING_SHORT = avatarScripts.greeting.short;
+export const GREETING_FIL = avatarScripts.greeting.fil;
 
 export const GREETING_FACTS = [
   'Full-stack developer · Bulan, Sorsogon',
