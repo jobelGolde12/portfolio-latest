@@ -337,6 +337,25 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
         <sphereGeometry args={[1, 20, 16]} />
       </mesh>
 
+      {/* Ear helix / antihelix detail */}
+      {([-1, 1] as const).map((side) => (
+        <group key={`ear-helix-${side}`} position={[side * 0.09, 0.002, -0.008]} rotation={[0, side * 0.35, 0]}>
+          <mesh material={skinMaterial} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.019, 0.0022, 8, 24]} />
+          </mesh>
+          <mesh material={skinMaterial} position={[0, -0.004, 0.002]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.012, 0.0018, 6, 20, Math.PI]} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Nose sidewalls for a more defined bridge */}
+      {([-1, 1] as const).map((side) => (
+        <mesh key={`nose-wall-${side}`} material={skinMaterial} position={[side * 0.0062, 0.022, 0.095]} scale={[0.004, 0.018, 0.006]}>
+          <sphereGeometry args={[1, 12, 10]} />
+        </mesh>
+      ))}
+
       {/* Eyes */}
       {([-1, 1] as const).map((side) => {
         const eyeRef = side === -1 ? eyeLeft : eyeRight;
@@ -483,6 +502,21 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
         scale={[0.0174, 0.006, 0.0072]}
       >
         <sphereGeometry args={[1, 24, 14]} />
+      </mesh>
+
+      {/* Teeth — upper and lower arc, visible when the mouth opens */}
+      <mesh position={[0, -0.0505, 0.0885]} rotation={[0.05, 0, 0]}>
+        <torusGeometry args={[0.015, 0.0026, 6, 24, Math.PI]} />
+        <meshStandardMaterial color="#f1ece2" roughness={0.35} />
+      </mesh>
+      <mesh position={[0, -0.061, 0.0875]} rotation={[-0.05, 0, 0]}>
+        <torusGeometry args={[0.014, 0.0024, 6, 24, Math.PI]} />
+        <meshStandardMaterial color="#e8e2d6" roughness={0.38} />
+      </mesh>
+      {/* Tongue */}
+      <mesh position={[0, -0.0585, 0.084]} scale={[0.012, 0.004, 0.009]}>
+        <sphereGeometry args={[1, 16, 12]} />
+        <meshStandardMaterial color="#b86a6a" roughness={0.6} />
       </mesh>
 
       {/* Philtrum shadow keeps the mouth from floating */}

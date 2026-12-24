@@ -513,6 +513,18 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
               <mesh material={skinMaterial} position={[0, 0.016, 0]} castShadow>
                 <cylinderGeometry args={[0.047, 0.058, 0.125, 24]} />
               </mesh>
+              {/* Sternocleidomastoid muscles on each side of the neck */}
+              {([-1, 1] as const).map((side) => (
+                <mesh
+                  key={`scm-${side}`}
+                  material={skinMaterial}
+                  position={[side * 0.032, 0.016, 0.012]}
+                  rotation={[0.15, side * 0.35, side * 0.55]}
+                  castShadow
+                >
+                  <capsuleGeometry args={[0.007, 0.11, 4, 10]} />
+                </mesh>
+              ))}
               <group ref={neckRef}>
                 <group ref={headRef} position={[0, 0.134, 0.006]}>
                   <Head motion={motion} reducedMotion={reducedMotion} />

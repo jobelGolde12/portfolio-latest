@@ -53,7 +53,7 @@ export function createSkinMaterial(color = '#ffffff'): THREE.MeshPhysicalMateria
     attenuationDistance: 0.55,
     envMapIntensity: 0.7,
   });
-  return applyDetail(material, getSkinTextures(), [2, 2], 0.3);
+  return applyDetail(material, getSkinTextures(), [2, 2], 0.4);
 }
 
 export function createLipMaterial(): THREE.MeshPhysicalMaterial {
