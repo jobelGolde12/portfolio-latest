@@ -1,14 +1,16 @@
 /** Shared character and set dressing colours. */
-export const SKIN = '#ac7a55';
-export const SKIN_DEEP = '#a46d4a';
-export const HAIR = '#0b0b0e';
-export const SUIT = '#141b29';
-export const SUIT_LIGHT = '#1b2434';
-export const SHIRT = '#f2eee4';
-export const TIE = '#0f1726';
+export const SKIN = '#b07d5b';
+export const SKIN_DEEP = '#9a6347';
+export const SKIN_LIGHT = '#c8956d';
+export const HAIR = '#121112';
+export const SUIT = '#151c2a';
+export const SUIT_LIGHT = '#1e2838';
+export const SHIRT = '#ece7dc';
+export const TIE = '#111a2b';
 export const METAL = '#9aa2ab';
-export const WOOD = '#4a3728';
-export const CHAIR = '#141519';
+export const WOOD = '#6b4a30';
+export const CHAIR = '#16171b';
 export const SCREEN = '#9fc0ff';
-export const WALL = '#2b2825';
-export const FLOOR = '#2f2b26';
+export const WALL = '#292623';
+export const FLOOR = '#2e2822';
+export const LAMP_WARM = '#ffb677';

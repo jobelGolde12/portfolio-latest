@@ -18,6 +18,8 @@ export interface CharacterMotion {
   gazeY: number;
   /** 0 = look at the visitor, 1 = look at the laptop */
   lookLaptop: number;
+  /** 0 = neutral idle, 1 = brief natural glance at the laptop while idle */
+  glance: number;
   greeting: number;
 }
 
@@ -28,6 +30,7 @@ export const characterMotion: CharacterMotion = {
   gazeX: 0,
   gazeY: 0,
   lookLaptop: 0,
+  glance: 0,
   greeting: 0,
 };
 

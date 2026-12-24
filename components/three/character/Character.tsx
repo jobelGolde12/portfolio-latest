@@ -4,8 +4,16 @@ import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { SHIRT, SKIN, SUIT, SUIT_LIGHT, TIE } from '@/lib/character/palette';
+import { characterMotion } from '@/lib/character/channel';
 import type { CharacterMotion, CharacterState } from '@/lib/character/store';
+import {
+  createLeatherMaterial,
+  createShirtMaterial,
+  createSkinMaterial,
+  createSuitLightMaterial,
+  createSuitMaterial,
+  createTieMaterial,
+} from '@/lib/three/materials';
 import Head from './Head';
 import Hand from './Hand';
 
@@ -14,13 +22,13 @@ const HIP_Y = 0.54;
 const SPINE_Y = 0.06;
 const CHEST_Y = 0.22;
 const NECK_Y = 0.2;
-const SHOULDER = { x: 0.16, y: 0.17 };
+const SHOULDER = { x: 0.17, y: 0.17 };
 const UPPER_ARM = 0.3;
 const FOREARM = 0.27;
 const DOWN = new THREE.Vector3(0, -1, 0);
 
 interface Pose {
-  /** wrist target for the +x arm */
+  /** wrist target for the +x arm (world space, metres) */
   wristR: [number, number, number];
   /** wrist target for the -x arm */
   wristL: [number, number, number];
@@ -37,12 +45,14 @@ interface Pose {
   headRoll: number;
 }
 
+/* Desk top sits at y ≈ 0.758, front edge at z ≈ 0.26, laptop keyboard around
+   z ≈ 0.45–0.6. Wrists rest on the desk; typing reaches the keys. */
 const POSES: Record<string, Pose> = {
   idle: {
-    wristR: [0.225, 0.785, 0.27],
-    wristL: [-0.225, 0.785, 0.27],
-    fingers: [0, -0.7, 0.72],
-    palm: [0, 1, 0.1],
+    wristR: [0.255, 0.777, 0.37],
+    wristL: [-0.255, 0.777, 0.37],
+    fingers: [0, -0.55, 0.82],
+    palm: [0, 1, 0.08],
     spineX: -0.015,
     chestX: 0.035,
     chestZ: 0,
@@ -52,25 +62,25 @@ const POSES: Record<string, Pose> = {
     headRoll: 0,
   },
   typing: {
-    wristR: [0.085, 0.8, 0.41],
-    wristL: [-0.085, 0.8, 0.41],
-    fingers: [0, -0.5, 0.92],
+    wristR: [0.09, 0.788, 0.442],
+    wristL: [-0.09, 0.788, 0.442],
+    fingers: [0, -0.45, 0.89],
     palm: [0, 1, 0.12],
-    spineX: 0.01,
+    spineX: 0.012,
     chestX: 0.075,
     chestZ: 0,
     neckX: 0.02,
-    headYaw: 0.1,
-    headPitch: -0.3,
-    headRoll: -0.03,
+    headYaw: 0.04,
+    headPitch: -0.27,
+    headRoll: -0.025,
   },
   talking: {
-    wristR: [0.2, 0.8, 0.235],
-    wristL: [-0.2, 0.8, 0.235],
-    fingers: [0, -0.85, 0.4],
-    palm: [0.12, 1, 0.2],
+    wristR: [0.235, 0.778, 0.36],
+    wristL: [-0.235, 0.778, 0.36],
+    fingers: [0, -0.7, 0.6],
+    palm: [0.1, 1, 0.15],
     spineX: -0.01,
-    chestX: 0.01,
+    chestX: 0.015,
     chestZ: 0,
     neckX: 0.02,
     headYaw: 0.03,
@@ -78,23 +88,23 @@ const POSES: Record<string, Pose> = {
     headRoll: 0,
   },
   greeting: {
-    wristR: [0.21, 0.82, 0.24],
-    wristL: [-0.21, 0.82, 0.24],
-    fingers: [0, -0.9, 0.3],
-    palm: [0.1, 1, 0.2],
+    wristR: [0.24, 0.779, 0.365],
+    wristL: [-0.24, 0.779, 0.365],
+    fingers: [0, -0.78, 0.5],
+    palm: [0.08, 1, 0.15],
     spineX: -0.02,
     chestX: -0.01,
     chestZ: 0,
     neckX: 0.015,
     headYaw: 0.02,
-    headPitch: 0.04,
+    headPitch: 0.035,
     headRoll: 0.02,
   },
   thinking: {
-    wristR: [0.205, 0.795, 0.26],
-    wristL: [-0.205, 0.795, 0.26],
-    fingers: [0, -0.8, 0.55],
-    palm: [0.08, 1, 0.15],
+    wristR: [0.24, 0.777, 0.36],
+    wristL: [-0.24, 0.777, 0.36],
+    fingers: [0, -0.72, 0.62],
+    palm: [0.06, 1, 0.12],
     spineX: -0.01,
     chestX: 0.02,
     chestZ: 0,
@@ -104,10 +114,10 @@ const POSES: Record<string, Pose> = {
     headRoll: 0.05,
   },
   listening: {
-    wristR: [0.22, 0.79, 0.27],
-    wristL: [-0.22, 0.79, 0.27],
-    fingers: [0, -0.72, 0.65],
-    palm: [0, 1, 0.1],
+    wristR: [0.25, 0.777, 0.37],
+    wristL: [-0.25, 0.777, 0.37],
+    fingers: [0, -0.57, 0.8],
+    palm: [0, 1, 0.08],
     spineX: -0.01,
     chestX: 0.03,
     chestZ: 0,
@@ -128,6 +138,11 @@ interface CharacterProps {
 
 const damp = THREE.MathUtils.damp;
 
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
 export default function Character({ motion, state, reducedMotion }: CharacterProps) {
   const chestRef = useRef<THREE.Group>(null);
   const neckRef = useRef<THREE.Group>(null);
@@ -142,36 +157,24 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
   const handL = useRef<THREE.Group>(null);
   const handR = useRef<THREE.Group>(null);
 
-  const wristL = useRef(new THREE.Vector3(-0.225, 0.785, 0.27));
-  const wristR = useRef(new THREE.Vector3(0.225, 0.785, 0.27));
+  const wristL = useRef(new THREE.Vector3(-0.255, 0.79, 0.37));
+  const wristR = useRef(new THREE.Vector3(0.255, 0.79, 0.37));
 
-  const suitMaterial = useMemo(
-    () =>
-      new THREE.MeshPhysicalMaterial({
-        color: SUIT,
-        roughness: 0.86,
-        metalness: 0,
-        sheen: 0.4,
-        sheenColor: new THREE.Color('#5f6f8f'),
-        sheenRoughness: 0.9,
-      }),
+  // Idle "glance at the laptop and type a little" cycle.
+  const glance = useRef({ next: 8, remaining: 0, duration: 3 });
+
+  const suitMaterial = useMemo(() => createSuitMaterial(), []);
+  const suitLightMaterial = useMemo(() => createSuitLightMaterial(), []);
+  const shirtMaterial = useMemo(() => createShirtMaterial(), []);
+  const tieMaterial = useMemo(() => createTieMaterial(), []);
+  const skinMaterial = useMemo(() => createSkinMaterial(), []);
+  const shoeMaterial = useMemo(() => createLeatherMaterial('#0f1012'), []);
+  const buttonMaterial = useMemo(
+    () => new THREE.MeshStandardMaterial({ color: '#141a26', roughness: 0.35, metalness: 0.25 }),
     [],
   );
-  const suitLightMaterial = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: SUIT_LIGHT, roughness: 0.8, metalness: 0 }),
-    [],
-  );
-  const shirtMaterial = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: SHIRT, roughness: 0.72, metalness: 0 }),
-    [],
-  );
-  const tieMaterial = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: TIE, roughness: 0.55, metalness: 0.05 }),
-    [],
-  );
-  const skinMaterial = useMemo(
-    () =>
-      new THREE.MeshPhysicalMaterial({ color: SKIN, roughness: 0.64, clearcoat: 0.05 }),
+  const metalTrimMaterial = useMemo(
+    () => new THREE.MeshStandardMaterial({ color: '#2b3445', roughness: 0.3, metalness: 0.75 }),
     [],
   );
 
@@ -200,19 +203,21 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
     ]);
 
     const shirtShape = new THREE.Shape();
-    shirtShape.moveTo(-0.058, 0.205);
-    shirtShape.lineTo(0.058, 0.205);
-    shirtShape.lineTo(0.052, 0.05);
-    shirtShape.lineTo(0, -0.02);
-    shirtShape.lineTo(-0.052, 0.05);
+    shirtShape.moveTo(-0.052, 0.205);
+    shirtShape.lineTo(0.052, 0.205);
+    shirtShape.lineTo(0.03, 0.13);
+    shirtShape.lineTo(0.011, 0.096);
+    shirtShape.lineTo(0, 0.088);
+    shirtShape.lineTo(-0.011, 0.096);
+    shirtShape.lineTo(-0.03, 0.13);
     shirtShape.closePath();
 
     const tieShape = new THREE.Shape();
-    tieShape.moveTo(-0.019, 0.155);
-    tieShape.lineTo(0.019, 0.155);
-    tieShape.lineTo(0.031, -0.03);
-    tieShape.lineTo(0, -0.062);
-    tieShape.lineTo(-0.031, -0.03);
+    tieShape.moveTo(-0.015, 0.158);
+    tieShape.lineTo(0.015, 0.158);
+    tieShape.lineTo(0.03, -0.022);
+    tieShape.lineTo(0, -0.054);
+    tieShape.lineTo(-0.03, -0.022);
     tieShape.closePath();
 
     return {
@@ -228,6 +233,28 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
     const time = performance.now() * 0.001;
     const pose = POSES[state] ?? DEFAULT_POSE;
     const motionScale = reducedMotion ? 0.25 : 1;
+
+    // --- idle glance state machine --------------------------------------
+    const g = glance.current;
+    if (!reducedMotion && state === 'idle') {
+      if (g.remaining > 0) {
+        g.remaining = Math.max(0, g.remaining - dt);
+      } else {
+        g.next -= dt;
+        if (g.next <= 0) {
+          g.remaining = g.duration;
+          g.next = 11 + Math.random() * 12;
+        }
+      }
+    } else if (state !== 'idle') {
+      g.remaining = Math.max(0, g.remaining - dt * 2);
+    }
+    const glanceProgress = g.remaining > 0 ? 1 - g.remaining / g.duration : 0;
+    const glanceEnvelope =
+      g.remaining > 0
+        ? smoothstep(0, 0.22, glanceProgress) * (1 - smoothstep(0.78, 1, glanceProgress))
+        : 0;
+    characterMotion.glance = glanceEnvelope;
 
     // --- breathing and posture -----------------------------------------
     const breath = Math.sin(time * 1.15) * 0.5 + 0.5;
@@ -255,21 +282,25 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
 
     if (torsoRef.current) {
       const s = 1 + breath * 0.006 * motionScale;
-      torsoRef.current.scale.set(1, 1, s);
+      torsoRef.current.scale.set(1, Math.sqrt(s), s);
     }
 
     // --- head and gaze ---------------------------------------------------
     const gazeX = THREE.MathUtils.clamp(motion.gazeX, -1, 1);
     const gazeY = THREE.MathUtils.clamp(motion.gazeY, -1, 1);
     const lookIdle = state === 'idle' || state === 'listening' || state === 'typing' ? 1 : 0;
+    const laptopFocus = Math.min(1, motion.lookLaptop + glanceEnvelope * 0.9);
+    const viewerWeight = 1 - laptopFocus;
 
     const targetYaw =
       pose.headYaw +
-      (lookIdle ? gazeX * 0.16 : 0) * (1 - motion.lookLaptop) +
-      Math.sin(time * 0.31) * 0.025 * motionScale * (1 - motion.lookLaptop);
+      (lookIdle ? gazeX * 0.16 : 0) * viewerWeight +
+      glanceEnvelope * 0.05 +
+      Math.sin(time * 0.31) * 0.025 * motionScale * viewerWeight;
     const targetPitch =
       pose.headPitch +
-      (lookIdle ? gazeY * 0.1 : 0) * (1 - motion.lookLaptop) +
+      (lookIdle ? gazeY * 0.1 : 0) * viewerWeight +
+      glanceEnvelope * -0.25 +
       breathSlow * 0.008 * motionScale;
     const targetRoll = pose.headRoll + Math.sin(time * 0.23) * 0.012 * motionScale;
 
@@ -285,17 +316,18 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
 
     // --- arms: interpolate wrist targets, then solve two-bone IK ---------
     const wobble = reducedMotion ? 0 : Math.sin(time * 0.9) * 0.004;
-    const typingLift = motion.typing * Math.sin(time * 7.3) * 0.003;
+    const activity = Math.min(1, motion.typing + glanceEnvelope * 0.65);
+    const typingLift = activity * Math.sin(time * 7.3) * 0.003;
 
     const wristTargetL = new THREE.Vector3(
       pose.wristL[0],
       pose.wristL[1] + wobble + typingLift,
-      pose.wristL[2],
+      pose.wristL[2] + activity * 0.015,
     );
     const wristTargetR = new THREE.Vector3(
       pose.wristR[0],
       pose.wristR[1] + wobble - typingLift,
-      pose.wristR[2],
+      pose.wristR[2] + activity * 0.015,
     );
 
     wristL.current.lerp(wristTargetL, 1 - Math.exp(-5 * dt));
@@ -369,63 +401,109 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
               />
 
               {/* Shoulder line — a suit jacket is squared, not sloped */}
-              <mesh material={suitMaterial} position={[0, 0.162, -0.004]} scale={[0.172, 0.052, 0.105]} castShadow>
+              <mesh material={suitMaterial} position={[0, 0.162, -0.004]} scale={[0.182, 0.054, 0.108]} castShadow>
                 <sphereGeometry args={[1, 32, 20]} />
               </mesh>
 
               {/* Shirt opening */}
               <mesh geometry={geometry.shirt} material={shirtMaterial} position={[0, 0, 0.116]} />
 
-              {/* Tie */}
+              {/* Tie with knot and metal clip */}
+              <RoundedBox
+                args={[0.044, 0.05, 0.004]}
+                radius={0.0015}
+                smoothness={2}
+                position={[0, 0.115, 0.1285]}
+                material={tieMaterial}
+              />
               <mesh geometry={geometry.tie} material={tieMaterial} position={[0, 0, 0.124]} />
-              <mesh material={tieMaterial} position={[0, 0.168, 0.126]} rotation={[0.12, 0, 0]}>
-                <boxGeometry args={[0.052, 0.044, 0.026]} />
+              <RoundedBox
+                args={[0.038, 0.032, 0.018]}
+                radius={0.006}
+                smoothness={3}
+                position={[0, 0.17, 0.125]}
+                rotation={[0.12, 0, 0]}
+                material={tieMaterial}
+              />
+              <mesh position={[0, 0.095, 0.1305]}>
+                <boxGeometry args={[0.032, 0.006, 0.003]} />
+                <meshStandardMaterial color="#a8b0bb" roughness={0.22} metalness={0.85} />
               </mesh>
 
               {/* Lapels — the opening is what makes it read as a suit */}
               {([-1, 1] as const).map((side) => (
-                <mesh
-                  key={`lapel-${side}`}
-                  material={suitLightMaterial}
-                  position={[side * 0.064, 0.11, 0.117]}
-                  rotation={[0, side * -0.42, side * 0.44]}
-                  castShadow
-                >
-                  <boxGeometry args={[0.062, 0.2, 0.014]} />
-                </mesh>
+                <group key={`lapel-${side}`}>
+                  <RoundedBox
+                    args={[0.05, 0.185, 0.012]}
+                    radius={0.004}
+                    smoothness={2}
+                    material={suitLightMaterial}
+                    position={[side * 0.05, 0.115, 0.116]}
+                    rotation={[0, side * -0.16, side * 0.34]}
+                    castShadow
+                  />
+                  {/* Stitched lapel edge */}
+                  <RoundedBox
+                    args={[0.006, 0.18, 0.014]}
+                    radius={0.002}
+                    smoothness={1}
+                    material={suitMaterial}
+                    position={[side * 0.074, 0.115, 0.1175]}
+                    rotation={[0, side * -0.16, side * 0.34]}
+                  />
+                  {/* Front placket seam */}
+                  <RoundedBox
+                    args={[0.008, 0.19, 0.007]}
+                    radius={0.002}
+                    smoothness={1}
+                    material={suitLightMaterial}
+                    position={[side * 0.043, 0.04, 0.121]}
+                    rotation={[0, 0, side * 0.04]}
+                  />
+                </group>
               ))}
 
               {/* Shirt collar band */}
-              <mesh material={shirtMaterial} position={[0, 0.2, 0.012]} rotation={[0.06, 0, 0]}>
-                <cylinderGeometry args={[0.052, 0.056, 0.05, 24, 1, true]} />
+              <mesh material={shirtMaterial} position={[0, 0.2, 0.01]} rotation={[0.06, 0, 0]}>
+                <cylinderGeometry args={[0.047, 0.051, 0.042, 24, 1, true]} />
               </mesh>
 
               {/* Jacket collar behind the neck */}
-              <mesh material={suitLightMaterial} position={[0, 0.198, -0.008]} rotation={[0.1, 0, 0]}>
-                <cylinderGeometry args={[0.064, 0.07, 0.058, 24, 1, true]} />
+              <mesh material={suitLightMaterial} position={[0, 0.196, -0.008]} rotation={[0.1, 0, 0]}>
+                <cylinderGeometry args={[0.06, 0.066, 0.05, 24, 1, true]} />
               </mesh>
 
-              {/* Buttons */}
+              {/* Jacket buttons with metal rims */}
               {[0.035, -0.028].map((y) => (
-                <mesh key={`button-${y}`} position={[0.046, y, 0.126]} rotation={[Math.PI / 2, 0, 0]}>
-                  <cylinderGeometry args={[0.009, 0.009, 0.006, 14]} />
-                  <meshStandardMaterial color="#0d1220" roughness={0.4} metalness={0.2} />
-                </mesh>
+                <group key={`button-${y}`}>
+                  <mesh position={[0.046, y, 0.126]} rotation={[Math.PI / 2, 0, 0]} material={buttonMaterial}>
+                    <cylinderGeometry args={[0.009, 0.009, 0.006, 16]} />
+                  </mesh>
+                  <mesh position={[0.046, y, 0.131]} material={metalTrimMaterial}>
+                    <torusGeometry args={[0.0074, 0.0013, 6, 20]} />
+                  </mesh>
+                </group>
               ))}
 
-              {/* Pocket square */}
-              <mesh material={shirtMaterial} position={[-0.088, 0.058, 0.112]} rotation={[0, 0.35, 0.2]}>
-                <boxGeometry args={[0.03, 0.012, 0.006]} />
+              {/* Breast pocket welt and pocket square */}
+              <mesh material={suitLightMaterial} position={[-0.09, 0.05, 0.114]} rotation={[0, 0.35, 0.2]}>
+                <boxGeometry args={[0.066, 0.01, 0.008]} />
+              </mesh>
+              <mesh material={shirtMaterial} position={[-0.088, 0.063, 0.117]} rotation={[0, 0.35, 0.2]}>
+                <boxGeometry args={[0.03, 0.014, 0.006]} />
+              </mesh>
+              <mesh material={shirtMaterial} position={[-0.083, 0.07, 0.119]} rotation={[0.1, 0.42, 0.5]}>
+                <boxGeometry args={[0.018, 0.012, 0.005]} />
               </mesh>
             </group>
 
             {/* Neck */}
             <group position={[0, NECK_Y, 0]}>
-              <mesh material={skinMaterial} position={[0, 0.022, 0]} castShadow>
-                <cylinderGeometry args={[0.052, 0.064, 0.14, 24]} />
+              <mesh material={skinMaterial} position={[0, 0.016, 0]} castShadow>
+                <cylinderGeometry args={[0.047, 0.058, 0.125, 24]} />
               </mesh>
               <group ref={neckRef}>
-                <group ref={headRef} position={[0, 0.148, 0.006]}>
+                <group ref={headRef} position={[0, 0.134, 0.006]}>
                   <Head motion={motion} reducedMotion={reducedMotion} />
                 </group>
               </group>
@@ -442,17 +520,42 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
                     <mesh material={suitMaterial} position={[0, -UPPER_ARM / 2, 0]} castShadow>
                       <capsuleGeometry args={[0.044, UPPER_ARM - 0.09, 6, 18]} />
                     </mesh>
+                    {/* Subtle sleeve crease near the elbow */}
+                    <mesh
+                      material={suitMaterial}
+                      position={[0, -UPPER_ARM + 0.06, 0]}
+                      rotation={[Math.PI / 2 + 0.12, 0, 0]}
+                      scale={[1, 0.9, 1]}
+                    >
+                      <torusGeometry args={[0.041, 0.005, 6, 18]} />
+                    </mesh>
                     <group ref={fore} position={[0, -UPPER_ARM, 0]}>
                       <mesh material={suitMaterial} position={[0, -FOREARM / 2, 0]} castShadow>
                         <capsuleGeometry args={[0.042, FOREARM - 0.11, 6, 16]} />
                       </mesh>
+                      {/* Sleeve fold at the inner elbow */}
+                      <mesh
+                        material={suitMaterial}
+                        position={[0, -0.035, 0]}
+                        rotation={[Math.PI / 2 - 0.1, 0, 0]}
+                        scale={[1, 0.92, 1]}
+                      >
+                        <torusGeometry args={[0.04, 0.0045, 6, 18]} />
+                      </mesh>
+                      {/* Jacket cuff */}
+                      <mesh
+                        material={suitLightMaterial}
+                        position={[0, -FOREARM + 0.068, 0]}
+                        rotation={[Math.PI / 2, 0, 0]}
+                      >
+                        <torusGeometry args={[0.0355, 0.0075, 8, 20]} />
+                      </mesh>
                       {/* White shirt cuff */}
-                      <mesh position={[0, -FOREARM + 0.038, 0]}>
+                      <mesh material={shirtMaterial} position={[0, -FOREARM + 0.038, 0]}>
                         <cylinderGeometry args={[0.035, 0.033, 0.022, 20]} />
-                        <meshStandardMaterial color="#e6dfd2" roughness={0.8} />
                       </mesh>
                       <group ref={hand} position={[0, -FOREARM + 0.02, 0]}>
-                        <Hand motion={motion} side={side} />
+                        <Hand motion={motion} side={side} reducedMotion={reducedMotion} />
                       </group>
                     </group>
                   </group>
@@ -473,8 +576,9 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
                 <mesh material={suitMaterial} position={[0, -0.2, 0]} castShadow>
                   <capsuleGeometry args={[0.058, 0.31, 6, 16]} />
                 </mesh>
+                {/* Trouser hem */}
                 <mesh material={suitMaterial} position={[0, -0.4, 0]} castShadow>
-                  <cylinderGeometry args={[0.052, 0.056, 0.06, 18]} />
+                  <cylinderGeometry args={[0.052, 0.058, 0.06, 18]} />
                 </mesh>
                 <RoundedBox
                   args={[0.094, 0.058, 0.245]}
@@ -482,9 +586,16 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
                   smoothness={4}
                   position={[0, -0.465, 0.055]}
                   castShadow
-                >
-                  <meshStandardMaterial color="#101012" roughness={0.36} metalness={0.15} />
-                </RoundedBox>
+                  material={shoeMaterial}
+                />
+                {/* Sole */}
+                <RoundedBox
+                  args={[0.09, 0.014, 0.25]}
+                  radius={0.006}
+                  smoothness={2}
+                  position={[0, -0.496, 0.055]}
+                  material={shoeMaterial}
+                />
               </group>
             </group>
           </group>
@@ -503,6 +614,7 @@ const solveTwoBone = (() => {
   const elbow = new THREE.Vector3();
   const upperDir = new THREE.Vector3();
   const foreDir = new THREE.Vector3();
+  const temp = new THREE.Vector3();
 
   return (
     shoulder: THREE.Vector3,
@@ -526,7 +638,7 @@ const solveTwoBone = (() => {
 
     // Elbows hang down and slightly outwards.
     pole.set(side * 0.26, -1, 0.22).normalize();
-    pole.sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
+    pole.sub(temp.copy(dir).multiplyScalar(pole.dot(dir))).normalize();
 
     along.copy(dir).multiplyScalar(Math.cos(shoulderAngle) * UPPER_ARM);
     elbow.copy(shoulder).add(along).addScaledVector(pole, Math.sin(shoulderAngle) * UPPER_ARM);

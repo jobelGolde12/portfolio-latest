@@ -13,6 +13,22 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/** Lift the hair-cap edge into a hairline at the forehead and above the ears. */
+function applyHairline(vertex: THREE.Vector3): void {
+  const front = Math.max(0, vertex.z);
+  const side = Math.abs(vertex.x);
+  vertex.y += 0.88 * Math.pow(front, 0.8) + 0.02 * front * vertex.x;
+  vertex.y += 0.45 * smoothstep(0.3, 0.9, side) * (1 - front);
+  vertex.y += 0.2 * smoothstep(0.25, 0.8, side) * smoothstep(0.3, 0.95, front);
+  const top = smoothstep(-0.3, 0.8, vertex.y);
+  vertex.x *= 1 + 0.035 * top;
+  vertex.z *= 1 + 0.045 * top;
+  const ripple =
+    Math.sin(vertex.x * 9 + vertex.y * 7) * 0.011 + Math.sin(vertex.z * 11 - vertex.y * 5) * 0.009;
+  vertex.x += ripple;
+  vertex.y += ripple * 0.5;
+}
+
 /** Shape a point on the unit sphere (y up, z forward) into a skull profile. */
 function shapeSkull(v: THREE.Vector3): void {
   const y = v.y;
@@ -47,15 +63,34 @@ function shapeSkull(v: THREE.Vector3): void {
   const cheek = Math.exp(-Math.pow((y + 0.06) / 0.26, 2));
   x += Math.sign(x) * 0.03 * cheek * side;
 
-  // Chin: flatten the very bottom so it does not read as a ball.
+  // Temple inset above the cheekbones keeps the forehead from looking round.
+  const temple = Math.exp(-Math.pow((y - 0.42) / 0.22, 2));
+  x -= Math.sign(x) * 0.018 * temple * side;
+
+  // Slight cheek hollow under the cheekbone — reads as a real jaw structure.
+  const hollow = Math.exp(-Math.pow((y + 0.34) / 0.2, 2));
+  x -= Math.sign(x) * 0.014 * hollow * side;
+
+  // Jaw corner: a little width where the jaw turns, narrowing toward the chin.
+  const jawCorner = Math.exp(-Math.pow((y + 0.52) / 0.16, 2)) * side;
+  x += Math.sign(x) * 0.008 * jawCorner;
+
+  // Chin: flatten the very bottom and push the front forward slightly.
   let yy = y;
   if (yy < -0.62) yy = -0.62 + (yy + 0.62) * 0.65;
+  if (z > 0) {
+    const chin = Math.exp(-Math.pow((y + 0.8) / 0.2, 2)) * (1 - Math.abs(v.x) * 0.8);
+    z += 0.032 * chin * smoothstep(0.35, 1, z);
+  }
+
+  // Subtle asymmetry: one side of the face is slightly fuller.
+  if (v.x > 0) x *= 1.008;
 
   v.set(x, yy, z);
 }
 
-export function createHeadGeometry(): THREE.BufferGeometry {
-  const geometry = new THREE.SphereGeometry(1, 96, 72);
+export function createHeadGeometry(widthSegments = 112, heightSegments = 84): THREE.BufferGeometry {
+  const geometry = new THREE.SphereGeometry(1, widthSegments, heightSegments);
   const position = geometry.attributes.position as THREE.BufferAttribute;
   const vertex = new THREE.Vector3();
 
@@ -78,28 +113,31 @@ export function createHeadGeometry(): THREE.BufferGeometry {
   return geometry;
 }
 
-export function createHairGeometry(): THREE.BufferGeometry {
-  const geometry = new THREE.SphereGeometry(1, 72, 56, 0, Math.PI * 2, 0, Math.PI * 0.62);
+export function createHairGeometry(
+  widthSegments = 112,
+  heightSegments = 84,
+): THREE.BufferGeometry {
+  const geometry = new THREE.SphereGeometry(
+    1,
+    widthSegments,
+    heightSegments,
+    0,
+    Math.PI * 2,
+    0,
+    Math.PI * 0.62,
+  );
+  // (sides and back of the cap are kept; the hairline is lifted below)
   const position = geometry.attributes.position as THREE.BufferAttribute;
   const vertex = new THREE.Vector3();
 
   for (let i = 0; i < position.count; i += 1) {
     vertex.fromBufferAttribute(position, i).normalize();
     shapeSkull(vertex);
-
-    // Lift the front edge into a hairline, keep the nape covered.
-    const front = Math.max(0, vertex.z);
-    vertex.y += 0.72 * Math.pow(front, 1.3) + 0.06 * front * vertex.x;
-
-    // Slightly thicker mass on top than at the sides.
-    const top = smoothstep(-0.3, 0.8, vertex.y);
-    vertex.x *= 1 + 0.03 * top;
-    vertex.z *= 1 + 0.04 * top;
-
+    applyHairline(vertex);
     position.setXYZ(i, vertex.x, vertex.y, vertex.z);
   }
 
-  geometry.scale(HEAD_SCALE.x * 1.06, HEAD_SCALE.y * 1.055, HEAD_SCALE.z * 1.06);
+  geometry.scale(HEAD_SCALE.x * 1.02, HEAD_SCALE.y * 1.05, HEAD_SCALE.z * 1.02);
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   return geometry;
@@ -121,7 +159,7 @@ function seeded(seed: number): () => number {
 }
 
 /** Short strands that break up the hair silhouette and catch the key light. */
-export function createHairStrands(count = 420): StrandTransform[] {
+export function createHairStrands(count = 700): StrandTransform[] {
   const random = seeded(20260824);
   const strands: StrandTransform[] = [];
   const normal = new THREE.Vector3();
@@ -129,9 +167,18 @@ export function createHairStrands(count = 420): StrandTransform[] {
   const quaternion = new THREE.Quaternion();
   const up = new THREE.Vector3(0, 1, 0);
   const point = new THREE.Vector3();
+  const sweep = new THREE.Vector3(0, 0.55, -0.55);
 
-  for (let i = 0; i < count; i += 1) {
-    const theta = Math.acos(1 - random() * 0.62);
+  const scale = new THREE.Vector3(
+    HEAD_SCALE.x * 1.035,
+    HEAD_SCALE.y * 1.03,
+    HEAD_SCALE.z * 1.035,
+  );
+
+  let attempts = 0;
+  while (strands.length < count && attempts < count * 4) {
+    attempts += 1;
+    const theta = Math.acos(1 - random() * 0.66);
     const phi = random() * Math.PI * 2;
 
     point.set(
@@ -140,38 +187,31 @@ export function createHairStrands(count = 420): StrandTransform[] {
       Math.sin(theta) * Math.sin(phi),
     );
     shapeSkull(point);
-
-    const front = Math.max(0, point.z);
-    point.y += 0.72 * Math.pow(front, 1.3) + 0.06 * front * point.x;
+    applyHairline(point);
 
     // Keep strands above the hairline and off the lower back of the neck.
-    if (point.z > 0.3 && point.y < 0.2) continue;
-    if (point.y < -0.28) continue;
+    if (point.z > 0.25 && point.y < 0.26) continue;
+    if (point.y < -0.26) continue;
 
     normal.copy(point).normalize();
-    // Sweep the strands backwards from the hairline.
+    // Sweep the strands backwards from the hairline, with per-strand variation.
     direction
       .copy(normal)
       .multiplyScalar(0.3)
-      .add(new THREE.Vector3(0, 0.55, -0.55))
+      .add(sweep)
+      .add(new THREE.Vector3((random() - 0.5) * 0.35, (random() - 0.5) * 0.2, (random() - 0.5) * 0.3))
       .normalize();
 
     quaternion.setFromUnitVectors(up, direction);
 
-    const scale = new THREE.Vector3(
-      HEAD_SCALE.x * 1.035,
-      HEAD_SCALE.y * 1.03,
-      HEAD_SCALE.z * 1.035,
-    );
-
     const top = smoothstep(-0.2, 0.7, point.y);
-    const length = 0.009 + top * 0.012 + random() * 0.005;
-    const thickness = 0.7 + random() * 0.6;
+    const length = 0.007 + top * 0.01 + random() * 0.005;
+    const thickness = 0.55 + random() * 0.45;
 
     strands.push({
       position: [point.x * scale.x, point.y * scale.y, point.z * scale.z],
       quaternion: [quaternion.x, quaternion.y, quaternion.z, quaternion.w],
-      scale: [thickness * 0.0026, length, thickness * 0.0026],
+      scale: [thickness * 0.0024, length, thickness * 0.0024],
     });
   }
 
