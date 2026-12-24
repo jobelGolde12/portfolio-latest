@@ -35,7 +35,7 @@ function shapeSkull(v: THREE.Vector3): void {
   const jaw = smoothstep(0.35, -1, y);
   const crown = smoothstep(0.55, 1, y);
 
-  const width = (1 - 0.2 * jaw) * (1 - 0.05 * crown);
+  const width = (1 - 0.24 * jaw) * (1 - 0.06 * crown);
 
   let x = v.x * width;
   let z = v.z;
@@ -61,7 +61,7 @@ function shapeSkull(v: THREE.Vector3): void {
   // Cheekbones, slightly wider than the jaw.
   const side = smoothstep(0.15, 0.95, Math.abs(v.x));
   const cheek = Math.exp(-Math.pow((y + 0.06) / 0.26, 2));
-  x += Math.sign(x) * 0.03 * cheek * side;
+  x += Math.sign(x) * 0.036 * cheek * side;
 
   // Temple inset above the cheekbones keeps the forehead from looking round.
   const temple = Math.exp(-Math.pow((y - 0.42) / 0.22, 2));
@@ -80,7 +80,7 @@ function shapeSkull(v: THREE.Vector3): void {
   if (yy < -0.62) yy = -0.62 + (yy + 0.62) * 0.65;
   if (z > 0) {
     const chin = Math.exp(-Math.pow((y + 0.8) / 0.2, 2)) * (1 - Math.abs(v.x) * 0.8);
-    z += 0.032 * chin * smoothstep(0.35, 1, z);
+    z += 0.042 * chin * smoothstep(0.35, 1, z);
   }
 
   // Subtle asymmetry: one side of the face is slightly fuller.
