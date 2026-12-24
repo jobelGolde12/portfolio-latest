@@ -82,14 +82,16 @@ export function createNailMaterial(): THREE.MeshPhysicalMaterial {
 export function createSuitMaterial(color = SUIT): THREE.MeshPhysicalMaterial {
   const material = new THREE.MeshPhysicalMaterial({
     color,
-    roughness: 0.9,
+    roughness: 0.94,
     metalness: 0,
-    sheen: 0.5,
+    sheen: 0.22,
     sheenColor: new THREE.Color('#6e7c96'),
-    sheenRoughness: 0.88,
-    envMapIntensity: 0.55,
+    sheenRoughness: 0.92,
+    clearcoat: 0.04,
+    clearcoatRoughness: 0.6,
+    envMapIntensity: 0.45,
   });
-  return applyDetail(material, getWoolTextures(), [5, 5], 0.55);
+  return applyDetail(material, getWoolTextures(), [7, 7], 0.62);
 }
 
 export function createSuitLightMaterial(): THREE.MeshPhysicalMaterial {
@@ -100,26 +102,31 @@ export function createSuitLightMaterial(): THREE.MeshPhysicalMaterial {
 export function createShirtMaterial(): THREE.MeshPhysicalMaterial {
   const material = new THREE.MeshPhysicalMaterial({
     color: SHIRT,
-    roughness: 0.86,
+    roughness: 0.9,
     metalness: 0,
-    sheen: 0.35,
+    sheen: 0.18,
     sheenColor: new THREE.Color('#ffffff'),
-    sheenRoughness: 0.9,
-    envMapIntensity: 0.5,
+    sheenRoughness: 0.95,
+    clearcoat: 0.03,
+    clearcoatRoughness: 0.7,
+    envMapIntensity: 0.4,
   });
-  return applyDetail(material, getCottonTextures(), [6, 6], 0.45);
+  return applyDetail(material, getCottonTextures(), [8, 8], 0.5);
 }
 
 export function createTieMaterial(): THREE.MeshPhysicalMaterial {
   const material = new THREE.MeshPhysicalMaterial({
     color: TIE,
-    roughness: 0.52,
+    roughness: 0.48,
     metalness: 0,
-    sheen: 0.4,
+    sheen: 0.55,
     sheenColor: new THREE.Color('#4d5f85'),
-    sheenRoughness: 0.6,
+    sheenRoughness: 0.45,
+    clearcoat: 0.12,
+    clearcoatRoughness: 0.35,
+    envMapIntensity: 0.6,
   });
-  return applyDetail(material, getCottonTextures(), [8, 8], 0.3);
+  return applyDetail(material, getCottonTextures(), [10, 10], 0.35);
 }
 
 export function createLeatherMaterial(color = CHAIR): THREE.MeshPhysicalMaterial {

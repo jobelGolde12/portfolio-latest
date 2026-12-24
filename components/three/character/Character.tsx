@@ -467,6 +467,17 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
               <mesh material={shirtMaterial} position={[0, 0.2, 0.01]} rotation={[0.06, 0, 0]}>
                 <cylinderGeometry args={[0.047, 0.051, 0.042, 24, 1, true]} />
               </mesh>
+              {/* Shirt collar points (left/right) */}
+              {([-1, 1] as const).map((side) => (
+                <mesh
+                  key={`collar-point-${side}`}
+                  material={shirtMaterial}
+                  position={[side * 0.028, 0.195, 0.062]}
+                  rotation={[0.55, side * 0.35, side * 0.15]}
+                >
+                  <boxGeometry args={[0.034, 0.003, 0.055]} />
+                </mesh>
+              ))}
 
               {/* Jacket collar behind the neck */}
               <mesh material={suitLightMaterial} position={[0, 0.196, -0.008]} rotation={[0.1, 0, 0]}>
@@ -575,6 +586,10 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
               <group position={[0, -0.42, 0]} rotation={[1.44, 0, 0]}>
                 <mesh material={suitMaterial} position={[0, -0.2, 0]} castShadow>
                   <capsuleGeometry args={[0.058, 0.31, 6, 16]} />
+                </mesh>
+                {/* Trouser knee fold */}
+                <mesh material={suitLightMaterial} position={[0, -0.06, 0.045]} rotation={[0.6, 0, 0]}>
+                  <torusGeometry args={[0.062, 0.004, 6, 24, Math.PI]} />
                 </mesh>
                 {/* Trouser hem */}
                 <mesh material={suitMaterial} position={[0, -0.4, 0]} castShadow>
