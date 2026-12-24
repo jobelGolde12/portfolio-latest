@@ -17,7 +17,7 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 function applyHairline(vertex: THREE.Vector3): void {
   const front = Math.max(0, vertex.z);
   const side = Math.abs(vertex.x);
-  vertex.y += 0.88 * Math.pow(front, 0.8) + 0.02 * front * vertex.x;
+  vertex.y += 1.05 * Math.pow(front, 0.75) + 0.03 * front * vertex.x;
   vertex.y += 0.45 * smoothstep(0.3, 0.9, side) * (1 - front);
   vertex.y += 0.2 * smoothstep(0.25, 0.8, side) * smoothstep(0.3, 0.95, front);
   const top = smoothstep(-0.3, 0.8, vertex.y);
@@ -137,7 +137,7 @@ export function createHairGeometry(
     position.setXYZ(i, vertex.x, vertex.y, vertex.z);
   }
 
-  geometry.scale(HEAD_SCALE.x * 1.02, HEAD_SCALE.y * 1.05, HEAD_SCALE.z * 1.02);
+  geometry.scale(HEAD_SCALE.x * 1.02, HEAD_SCALE.y * 1.08, HEAD_SCALE.z * 1.02);
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   return geometry;
