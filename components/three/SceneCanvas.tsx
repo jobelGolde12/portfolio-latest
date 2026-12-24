@@ -1,12 +1,25 @@
 'use client';
 
-import { Canvas } from '@react-three/fiber';
-import { Suspense } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
+import { Suspense, useEffect } from 'react';
 import * as THREE from 'three';
 import { setGaze } from '@/lib/character/channel';
+import { useQuality } from '@/lib/three/quality';
 import Scene from './Scene';
 
+/** Keeps the renderer DPR within the active quality tier. */
+function QualityController({ dprMax }: { dprMax: number }) {
+  const setDpr = useThree((state) => state.setDpr);
+  useEffect(() => {
+    const device = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    setDpr(Math.min(device, dprMax));
+  }, [dprMax, setDpr]);
+  return null;
+}
+
 export default function SceneCanvas({ reducedMotion }: { reducedMotion: boolean }) {
+  const { profile } = useQuality();
+
   const trackPointer = (event: React.PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     setGaze(
@@ -23,15 +36,16 @@ export default function SceneCanvas({ reducedMotion }: { reducedMotion: boolean 
     >
       <Canvas
         shadows
-        dpr={[1, 1.8]}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
-        camera={{ position: [1.7, 1.5, 3.1], fov: 35, near: 0.1, far: 40 }}
+        dpr={[1, 2]}
+        gl={{ antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false }}
+        camera={{ position: [1.3, 1.42, 2.55], fov: 32, near: 0.08, far: 32 }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping;
-          gl.toneMappingExposure = 1.02;
-          gl.shadowMap.type = THREE.PCFSoftShadowMap;
+          gl.toneMappingExposure = 1.05;
+          gl.shadowMap.type = THREE.PCFShadowMap;
         }}
       >
+        <QualityController dprMax={profile.dprMax} />
         <Suspense fallback={null}>
           <Scene reducedMotion={reducedMotion} />
         </Suspense>

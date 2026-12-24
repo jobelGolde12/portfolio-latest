@@ -4,8 +4,10 @@ import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { useEffect } from 'react';
 import { characterMotion } from '@/lib/character/channel';
 import { useCharacter } from '@/lib/character/store';
+import { useQuality } from '@/lib/three/quality';
 import CameraRig from './CameraRig';
 import Character from './character/Character';
+import PostFx from './effects/PostFx';
 import Office from './Office';
 
 interface SceneProps {
@@ -14,70 +16,89 @@ interface SceneProps {
 
 export default function Scene({ reducedMotion }: SceneProps) {
   const { state, markReady } = useCharacter();
+  const { profile } = useQuality();
 
   useEffect(() => {
-    const timer = window.setTimeout(() => markReady(), 450);
+    const timer = window.setTimeout(() => markReady(), 420);
     return () => window.clearTimeout(timer);
   }, [markReady]);
 
   return (
     <>
-      <color attach="background" args={['#0b0a09']} />
-      <fog attach="fog" args={['#0b0a09', 4.2, 11]} />
+      <color attach="background" args={['#070707']} />
+      <fog attach="fog" args={['#0a0908', 4.6, 12]} />
 
-      <ambientLight intensity={0.2} />
-      <hemisphereLight args={['#c9d8ff', '#241d16', 0.28]} />
+      {/* ── Ambient base: very low so env + lights shape the room ─────── */}
+      <ambientLight intensity={0.07} color="#cfd8e8" />
+      <hemisphereLight args={['#aebfe0', '#241c14', 0.16]} />
 
-      <directionalLight
-        position={[-2.4, 3.3, 2.7]}
-        intensity={3.1}
-        color="#fff1de"
+      {/* ── Key light: soft warm-neutral spot from front-left above ───── */}
+      <spotLight
+        position={[-1.9, 2.55, 2.6]}
+        angle={0.58}
+        penumbra={0.9}
+        intensity={30}
+        distance={9}
+        decay={2}
+        color="#ffe6cf"
         castShadow
-        shadow-mapSize={[1024, 1024]}
+        shadow-mapSize={[profile.shadowMapSize, profile.shadowMapSize]}
         shadow-bias={-0.0005}
-        shadow-normalBias={0.02}
-        shadow-camera-left={-2.4}
-        shadow-camera-right={2.4}
-        shadow-camera-top={2.4}
-        shadow-camera-bottom={-2.4}
+        shadow-normalBias={0.035}
         shadow-camera-near={0.5}
         shadow-camera-far={9}
-      />
-      <directionalLight position={[2.7, 2.1, 1.4]} intensity={0.42} color="#cfdcf2" />
-      <directionalLight position={[0.3, 2.6, -2.4]} intensity={1.5} color="#b7cdf2" />
-      <pointLight position={[0.25, 1.62, 1.5]} intensity={4} distance={3.2} decay={2} color="#ffe9d5" />
-      <spotLight
-        position={[-1.5, 2.5, 2.2]}
-        angle={0.7}
-        penumbra={1}
-        intensity={12}
-        distance={8}
-        color="#ffe7cb"
+        shadow-radius={4}
       />
 
-      <Environment resolution={64} frames={1}>
+      {/* ── Fill: subtle cool fill from camera-right ───────────────────── */}
+      <directionalLight position={[2.6, 2.0, 2.4]} intensity={0.42} color="#c4d4ee" />
+
+      {/* ── Rim: cool separation light from behind-right ───────────────── */}
+      <directionalLight position={[1.5, 2.4, -2.6]} intensity={1.9} color="#a9c4ff" />
+
+      {/* ── Window light from the left wall ────────────────────────────── */}
+      <directionalLight position={[-2.4, 1.9, 0.8]} intensity={0.5} color="#9db8e8" />
+
+      {/* ── Environment for reflections (no remote HDRI) ───────────────── */}
+      <Environment resolution={profile.envResolution} frames={1} environmentIntensity={0.55}>
         <Lightformer
           form="rect"
-          intensity={2.4}
-          color="#fff2df"
-          position={[-1.6, 2.4, 2.2]}
-          scale={[4, 3, 1]}
+          intensity={1.8}
+          color="#fff0dc"
+          position={[-1.8, 2.4, 2.2]}
+          scale={[3.6, 2.6, 1]}
           target={[0, 1, 0]}
         />
         <Lightformer
           form="rect"
-          intensity={1.1}
-          color="#c2d4f0"
+          intensity={0.9}
+          color="#bcd2f2"
           position={[2.4, 1.8, 1.2]}
           scale={[3, 3, 1]}
           target={[0, 1, 0]}
         />
         <Lightformer
           form="rect"
-          intensity={0.9}
-          color="#e8eefc"
-          position={[0, 2.4, -2.6]}
-          scale={[4, 2, 1]}
+          intensity={0.45}
+          color="#a9c4ff"
+          position={[0.6, 2.2, -2.6]}
+          scale={[3.4, 1.8, 1]}
+          target={[0, 1, 0]}
+        />
+        <Lightformer
+          form="circle"
+          intensity={1.4}
+          color="#ffb677"
+          position={[1.2, 1.4, 1.4]}
+          scale={0.5}
+          target={[0.6, 1.0, 0.7]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={0.35}
+          color="#7f95b8"
+          position={[-2.6, 1.6, 0.3]}
+          scale={[1.2, 1.8, 1]}
           target={[0, 1, 0]}
         />
       </Environment>
@@ -86,15 +107,19 @@ export default function Scene({ reducedMotion }: SceneProps) {
 
       <Character motion={characterMotion} state={state} reducedMotion={reducedMotion} />
 
+      {/* Dense soft grounding shadows (baked once for performance) */}
       <ContactShadows
-        position={[0, 0.006, 0.35]}
-        scale={3.4}
-        resolution={512}
-        blur={2.4}
-        opacity={0.5}
-        far={1.5}
+        position={[0, 0.006, 0.4]}
+        scale={4.4}
+        resolution={profile.contactShadowResolution}
+        blur={2.3}
+        opacity={0.48}
+        far={1.7}
+        frames={1}
         color="#000000"
       />
+
+      {profile.postprocess && <PostFx profile={profile} />}
 
       <CameraRig state={state} reducedMotion={reducedMotion} />
     </>

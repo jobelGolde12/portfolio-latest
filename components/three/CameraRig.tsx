@@ -12,13 +12,14 @@ interface CameraRigProps {
   reducedMotion: boolean;
 }
 
-const BASE_TARGET = new THREE.Vector3(0, 1.0, 0.12);
+const DESKTOP_TARGET = new THREE.Vector3(0.02, 1.02, 0.12);
+const NARROW_TARGET = new THREE.Vector3(0.02, 0.92, 0.16);
 
 export default function CameraRig({ state, reducedMotion }: CameraRigProps) {
   const controls = useRef<OrbitControlsImpl>(null);
   const { camera, size } = useThree();
   const interacted = useRef(false);
-  const introZoom = useRef(reducedMotion ? 1 : 1.35);
+  const introZoom = useRef(reducedMotion ? 1 : 1.26);
 
   useEffect(() => {
     const instance = controls.current;
@@ -36,16 +37,16 @@ export default function CameraRig({ state, reducedMotion }: CameraRigProps) {
     const dt = Math.min(delta, 0.05);
 
     const aspect = size.width / Math.max(1, size.height);
-    const narrow = THREE.MathUtils.clamp(aspect / 1.45, 0.72, 1.1);
-    const baseDistance = 1.95 / Math.pow(narrow, 0.9);
+    const narrow = THREE.MathUtils.clamp(aspect / 1.55, 0.66, 1.08);
+    const baseDistance = 2.18 / Math.pow(narrow, 0.85);
 
     if (!reducedMotion && introZoom.current > 1) {
-      introZoom.current = THREE.MathUtils.damp(introZoom.current, 1, 1.6, dt);
+      introZoom.current = THREE.MathUtils.damp(introZoom.current, 1, 1.5, dt);
     }
 
-    const stateZoom = state === 'talking' || state === 'greeting' ? 0.955 : 1;
-    const desiredTarget = BASE_TARGET.clone();
-    if (state === 'typing') desiredTarget.z += 0.06;
+    const stateZoom = state === 'talking' || state === 'greeting' ? 0.94 : state === 'thinking' ? 0.97 : 1;
+    const desiredTarget = (aspect < 0.85 ? NARROW_TARGET : DESKTOP_TARGET).clone();
+    if (state === 'typing') desiredTarget.z += 0.05;
 
     instance.target.lerp(desiredTarget, 1 - Math.exp(-3 * dt));
 
@@ -66,16 +67,16 @@ export default function CameraRig({ state, reducedMotion }: CameraRigProps) {
       makeDefault
       enablePan={false}
       enableDamping
-      dampingFactor={0.06}
-      rotateSpeed={0.55}
-      zoomSpeed={0.55}
-      minDistance={1.7}
-      maxDistance={4.6}
-      minPolarAngle={1.12}
-      maxPolarAngle={1.62}
+      dampingFactor={0.055}
+      rotateSpeed={0.5}
+      zoomSpeed={0.6}
+      minDistance={1.6}
+      maxDistance={5.0}
+      minPolarAngle={1.05}
+      maxPolarAngle={1.58}
       minAzimuthAngle={-0.62}
-      maxAzimuthAngle={0.52}
-      target={[BASE_TARGET.x, BASE_TARGET.y, BASE_TARGET.z]}
+      maxAzimuthAngle={0.58}
+      target={[DESKTOP_TARGET.x, DESKTOP_TARGET.y, DESKTOP_TARGET.z]}
     />
   );
 }
