@@ -37,13 +37,20 @@ function applyDetail<
 export function createSkinMaterial(color = '#ffffff'): THREE.MeshPhysicalMaterial {
   const material = new THREE.MeshPhysicalMaterial({
     color,
-    roughness: 0.92,
+    roughness: 0.88,
     metalness: 0,
-    clearcoat: 0.08,
-    clearcoatRoughness: 0.62,
-    sheen: 0.45,
+    clearcoat: 0.06,
+    clearcoatRoughness: 0.65,
+    sheen: 0.4,
     sheenColor: new THREE.Color('#f1c4a4'),
-    sheenRoughness: 0.82,
+    sheenRoughness: 0.85,
+    // Subsurface approximation: skin is not opaque. Keep values modest so
+    // the face does not turn waxy or glassy under the portfolio lights.
+    transmission: 0.05,
+    thickness: 0.35,
+    ior: 1.4,
+    attenuationColor: new THREE.Color('#f2b89a'),
+    attenuationDistance: 0.55,
     envMapIntensity: 0.7,
   });
   return applyDetail(material, getSkinTextures(), [2, 2], 0.3);

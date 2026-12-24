@@ -6,7 +6,7 @@ import { characterMotion } from '@/lib/character/channel';
 import { useCharacter } from '@/lib/character/store';
 import { useQuality } from '@/lib/three/quality';
 import CameraRig from './CameraRig';
-import Character from './character/Character';
+import Character from './character/CharacterRoot';
 import PostFx from './effects/PostFx';
 import Office from './Office';
 
