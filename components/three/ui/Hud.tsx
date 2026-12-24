@@ -3,6 +3,7 @@
 import { motion as Motion } from 'motion/react';
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { useCharacter, type CharacterState } from '@/lib/character/store';
+import { useQuality } from '@/lib/three/quality';
 import { cn } from '@/lib/utils';
 import InteractionPanel from './InteractionPanel';
 import SpeechBubble from './SpeechBubble';
@@ -36,11 +37,11 @@ function IconButton({
       aria-label={label}
       title={label}
       className={cn(
-        'grid h-8 w-8 place-items-center border transition-colors duration-150',
+        'grid h-8 w-8 place-items-center border backdrop-blur-md transition-colors duration-150',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink',
         pressed
           ? 'border-white/30 bg-white/10 text-white'
-          : 'border-white/15 bg-black/30 text-white/45 hover:text-white/80',
+          : 'border-white/12 bg-black/35 text-white/50 hover:border-white/30 hover:text-white/90',
       )}
     >
       {children}
@@ -50,6 +51,7 @@ function IconButton({
 
 export default function Hud({ reducedMotion }: { reducedMotion: boolean }) {
   const { state, sound, setSound, motionOn, setMotionOn } = useCharacter();
+  const { profile, cycleTier } = useQuality();
 
   return (
     <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between">
@@ -77,6 +79,15 @@ export default function Hud({ reducedMotion }: { reducedMotion: boolean }) {
             />
             {STATUS[state]}
           </span>
+          <button
+            type="button"
+            onClick={cycleTier}
+            aria-label={`Graphics quality: ${profile.label}. Click to change.`}
+            title="Graphics quality"
+            className="h-8 border border-white/12 bg-black/35 px-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-white/60 backdrop-blur-md transition-colors hover:border-white/30 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            {profile.label}
+          </button>
           <IconButton label={sound ? 'Mute voice' : 'Enable voice'} pressed={sound} onClick={() => setSound(!sound)}>
             {sound ? <Volume2 size={14} /> : <VolumeX size={14} />}
           </IconButton>
@@ -90,8 +101,8 @@ export default function Hud({ reducedMotion }: { reducedMotion: boolean }) {
         </div>
       </header>
 
-      <div className="bg-gradient-to-t from-black/85 via-black/35 to-transparent px-4 pb-4 pt-20 sm:px-7 sm:pb-7">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
+      <div className="bg-gradient-to-t from-black/90 via-black/40 to-transparent px-4 pb-4 pt-24 sm:px-7 sm:pb-7">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 sm:gap-4">
           <SpeechBubble reducedMotion={reducedMotion} />
           <InteractionPanel />
           <p className="hidden font-mono text-[10px] uppercase tracking-[0.16em] text-text-faint sm:block [@media(max-height:560px)]:hidden">

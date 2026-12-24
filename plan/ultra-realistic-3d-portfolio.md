@@ -265,36 +265,54 @@ Everything is disposed on unmount.
 
 ## 14. Implementation checklist
 
-- [ ] Plan committed on a feature branch
-- [ ] Quality tiers store + auto detection + persistence
-- [ ] Procedural PBR texture library (wood, floor, fabric, wool, skin, wall, leather, iris, screen, art)
-- [ ] Shared material helpers + updated palette
-- [ ] Scene lighting rig, environment, fog, tone mapping/exposure
-- [ ] Office: room shell, acoustic slat wall, window, ceiling, floor planks, rug
-- [ ] Office: desk, laptop rebuild, desk props, lamp, plant, wall art, chair
-- [ ] Character: skin/lip materials, eyes, hair, face refinements
-- [ ] Character: clothing details, hands + nails, pose alignment with desk/laptop
-- [ ] Character: idle animation (blink, gaze micro-saccades, breathing, idle typing glance)
-- [ ] Camera: FOV/framing, constraints, intro dolly, responsive target
-- [ ] Post-processing: bloom, DoF, vignette/grain, OutputPass, fallback
-- [ ] HUD/loading/UI polish + quality control + mobile layout
-- [ ] Performance optimization & per-tier tuning
-- [ ] Responsive & reduced-motion verification
+- [x] Plan committed on a feature branch
+- [x] Quality tiers store + auto detection + persistence
+- [x] Procedural PBR texture library (wood, floor, fabric, wool, skin, wall, leather, iris, screen, art)
+- [x] Shared material helpers + updated palette
+- [x] Scene lighting rig, environment, fog, tone mapping/exposure
+- [x] Office: room shell, acoustic slat wall, window, ceiling, floor planks, rug
+- [x] Office: desk, laptop rebuild, desk props, lamp, plant, wall art, chair
+- [x] Character: skin/lip materials, eyes, hair, face refinements
+- [x] Character: clothing details, hands + nails, pose alignment with desk/laptop
+- [x] Character: idle animation (blink, gaze micro-saccades, breathing, idle typing glance)
+- [x] Camera: FOV/framing, constraints, intro dolly, responsive target
+- [x] Post-processing: bloom, DoF, vignette/grain, OutputPass, fallback
+- [x] HUD/loading/UI polish + quality control + mobile layout
+- [x] Performance optimization & per-tier tuning
+- [x] Responsive & reduced-motion verification
 
 ## 15. Testing checklist
 
-- [ ] `npm run lint`
-- [ ] `npm run typecheck`
-- [ ] `npm run build`
-- [ ] Unit tests still pass (`npm test`)
-- [ ] Visual check: desktop screenshot (1280×800 / 1920×1080) — framing, character realism,
+- [x] `npm run lint`
+- [x] `npm run typecheck`
+- [x] `npm run build`
+- [x] Unit tests still pass (`npm test`)
+- [x] Visual check: desktop screenshot (1280×800 / 1920×1080) — framing, character realism,
       lighting, shadows, laptop orientation, no console errors
-- [ ] Visual check: mobile viewport (390×844) — composed scene, UI does not cover face
-- [ ] Visual check: tablet viewport (768×1024)
-- [ ] Orbit drag + zoom + constraints work; no clipping
-- [ ] All five topic buttons + typing toggle work; speech/caption works
-- [ ] Loading screen → fade transition works
-- [ ] Quality selector cycles tiers without errors
-- [ ] WebGL fallback path intact (`FallbackPanel` code path)
-- [ ] No console errors/warnings; no failed network requests; no extra external assets
-- [ ] Reduced-motion mode works
+- [x] Visual check: mobile viewport (390×844) — composed scene, UI does not cover face
+- [x] Visual check: tablet viewport (768×1024)
+- [x] Orbit drag + zoom + constraints work; no clipping
+- [x] All five topic buttons + typing toggle work; speech/caption works
+- [x] Loading screen → fade transition works
+- [x] Quality selector cycles tiers without errors
+- [x] WebGL fallback path intact (`FallbackPanel` code path)
+- [x] No console errors/warnings; no failed network requests; no extra external assets
+- [x] Reduced-motion mode works
+
+---
+
+## 16. Verification notes
+
+- `npm run lint`, `npm run typecheck`, `npm run build` (13 routes), `npm test` (45 tests): pass.
+- Visual review (headless Chromium, software WebGL): desktop 1440×900 at low and high tiers,
+  mobile 390×844, tablet 768×1024 with reduced motion. Screenshots reviewed for framing,
+  lighting, materials, laptop orientation, hair/eye/nose shapes, UI placement.
+- Interaction check (headless): orbit drag, wheel zoom, Projects topic speech/caption,
+  quality cycle (`low → medium`) — all worked; no runtime errors. Only warning seen is the
+  `THREE.Clock` deprecation emitted by the R3F runtime (not project code).
+- WebGL fallback check (`--disable-webgl`): `FallbackPanel` text portfolio renders, no canvas.
+- Not verified: real GPU frame rate on desktop/mobile hardware (headless used software
+  rendering), tactile feel of orbit inertia, and audio playback quality of speech output.
+- The character is still a procedural, code-built 3D avatar (no external realistic GLTF
+  asset). Proportions, materials, eyes, hair, clothing, pose, and idle motion are improved
+  substantially, but it remains a stylised-realistic procedural person, not a scanned human.

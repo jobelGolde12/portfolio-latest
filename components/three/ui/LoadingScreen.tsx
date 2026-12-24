@@ -4,7 +4,7 @@ import { useProgress } from '@react-three/drei';
 import { motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 
-const STAGES = ['Preparing 3D environment', 'Lighting the office', 'Seating the character'];
+const STAGES = ['Preparing the studio', 'Lighting the room', 'Focusing the camera'];
 
 export default function LoadingScreen() {
   const { progress } = useProgress();
@@ -68,7 +68,7 @@ export default function LoadingScreen() {
       </div>
 
       <p className="font-mono text-[11px] text-text-faint">
-        A real 3D character, built in the browser. No video, no cut-out.
+        A real-time 3D studio, rendered live in your browser.
       </p>
     </motion.div>
   );
