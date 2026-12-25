@@ -35,7 +35,6 @@ export interface CharacterApi {
   motionOn: boolean;
   ready: boolean;
   audioBlocked: boolean;
-  subtitle: string | null;
   ask: (topic: TopicId) => void;
   setSound: (on: boolean) => void;
   setMotionOn: (on: boolean) => void;
@@ -71,7 +70,6 @@ export function CharacterProvider({ children }: { children: React.ReactNode }) {
   const [motionOn, setMotionOnState] = useState(true);
   const [ready, setReady] = useState(false);
   const [audioBlocked, setAudioBlocked] = useState(false);
-  const [subtitle, setSubtitle] = useState<string | null>(null);
 
   const responseTimer = useRef<number | null>(null);
   const cleanupTimer = useRef<number | null>(null);
@@ -101,7 +99,6 @@ export function CharacterProvider({ children }: { children: React.ReactNode }) {
 
   const settle = useCallback((text: string) => {
     setState('idle');
-    setSubtitle(null);
     cleanupTimer.current = window.setTimeout(() => {
       setCaption((current) => (current === text ? null : current));
     }, 14_000);
@@ -112,7 +109,6 @@ export function CharacterProvider({ children }: { children: React.ReactNode }) {
       stopSpeech();
       characterMotion.speaking = true;
       setCaption(text);
-      setSubtitle(text);
       setAudioBlocked(false);
 
       if (!sound) {
@@ -182,7 +178,6 @@ export function CharacterProvider({ children }: { children: React.ReactNode }) {
       setActiveTopic(id);
       setCaptionLabel(topic.label);
       setCaption(null);
-      setSubtitle(null);
       setState('thinking');
       responseTimer.current = window.setTimeout(() => {
         setState('talking');
@@ -196,7 +191,6 @@ export function CharacterProvider({ children }: { children: React.ReactNode }) {
     clearTimers();
     stopSpeech();
     setCaption(null);
-    setSubtitle(null);
     setActiveTopic(null);
     setCaptionLabel('Jobel');
     setState('typing');
@@ -253,7 +247,6 @@ export function CharacterProvider({ children }: { children: React.ReactNode }) {
     clearTimers();
     stopSpeech();
     setState('idle');
-    setSubtitle(null);
   }, [clearTimers, stopSpeech]);
 
   // Keep the animation channel in step with the behaviour state.
@@ -294,7 +287,6 @@ export function CharacterProvider({ children }: { children: React.ReactNode }) {
       motionOn,
       ready,
       audioBlocked,
-      subtitle,
       ask,
       setSound,
       setMotionOn,
@@ -314,7 +306,6 @@ export function CharacterProvider({ children }: { children: React.ReactNode }) {
       motionOn,
       ready,
       audioBlocked,
-      subtitle,
       ask,
       setSound,
       setMotionOn,

@@ -7,7 +7,6 @@ import { CharacterProvider, useCharacter } from '@/lib/character/store';
 import FallbackPanel from './FallbackPanel';
 import Hud from './ui/Hud';
 import WelcomePrompt from './ui/WelcomePrompt';
-import SubtitleBar from './ui/SubtitleBar';
 import LoadingScreen from './ui/LoadingScreen';
 import SceneErrorBoundary from './SceneErrorBoundary';
 
@@ -59,7 +58,6 @@ function Stage() {
 
       {!broken && <Hud reducedMotion={reducedMotion} />}
       {!broken && <WelcomePrompt />}
-      {!broken && <SubtitleBar />}
 
       <AnimatePresence>{!broken && showLoader && <LoadingScreen key="loader" />}</AnimatePresence>
 
