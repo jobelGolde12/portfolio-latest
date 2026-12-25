@@ -161,6 +161,62 @@ material response. No new effects until the geometry and light read correctly.
 
 ---
 
+## 13b. Follow-up pass (model slot, performance, props)
+
+### External character slot
+
+- `CharacterRoot.tsx` picks the character: procedural by default, GLB when
+  `NEXT_PUBLIC_CHARACTER_MODEL_URL` is set. The URL is read from the environment
+  and not probed, so a missing asset costs no 404 and no console error.
+- `CharacterModel.tsx` loads and clones the GLB with `SkeletonUtils`, fits it to
+  the seated height (1.3 m, feet on the floor, centred on the desk), enables
+  shadows, sets `envMapIntensity`, plays the `idle` clip when one exists, and
+  drives morph targets every frame: mouth from the speech envelope, randomized
+  blinks, brow lift on greeting, relaxed smile.
+- A small error boundary falls back to the procedural character if the file
+  fails, so a bad asset never blanks the page.
+- `docs/avatar/asset-pipeline.md` now states the contract: metres, Y up, facing
+  +Z, bone names, morph target aliases, clip rules, material names, texture
+  colour spaces and budgets.
+- The loader path was tested with a throwaway morph-target GLB
+  (`scripts/make-test-character.mjs`): the asset rendered on the floor, cast
+  shadows, and the greeting state ran. The fixture is not committed.
+
+### Performance
+
+- `?quality=low|medium|high|ultra` forces a tier for review.
+- `?perf=1` shows frame rate, frame time, draw calls and triangles.
+- `?quality` sets a manual choice, which disables the automatic guard.
+- `AdaptiveQuality.tsx`: after a 5 s warm-up, three one-second windows under
+  28 fps step the tier down (max two steps, never up). The choice persists as an
+  automatic adjustment; a manual choice is never overridden.
+- Depth of field now runs on `ultra` only: `BokehPass` renders a second depth
+  pass of the whole scene and roughly doubles draw calls (measured 497 → 829).
+  Bloom strength and threshold were lowered so emissives do not haze the image.
+
+Measured on an Intel HD 620 through ANGLE/Vulkan at 1280×800 (headless):
+
+| Tier | Draw calls | Triangles |
+| --- | --- | --- |
+| low | 494 | 331k |
+| medium | 497 | 362k |
+| high | 497 | 395k |
+| ultra | 829 | 740k |
+
+Frame-rate readings in this headless setup swung between 4 and 34 fps for the
+same tier, so they are not used as a pass/fail gate. Draw calls and triangles are
+stable and were used for the DoF decision above.
+
+### Props and chair
+
+- Chair: separate headrest with a support column and a real gap, curved lower
+  backrest with lumbar pad, vertical seams, front seat lip, armrest hinge, pad
+  stitching.
+- Lamp: fabric shade with a normal map, warm inner reflector, bottom rim, cable
+  to the desk edge, warmer and less blown-out glow.
+- Laptop: thinner lid, hinge end caps, bright lid edge line.
+- Plant: non-uniform leaf width and length, mound of soil, small stones on top.
+
 ## 14. Implementation checklist (this pass)
 
 - [ ] Record audit + plan (this file), add a repeatable screenshot helper
@@ -170,8 +226,11 @@ material response. No new effects until the geometry and light read correctly.
 - [ ] Fix hair silhouette
 - [ ] Recompose the default camera (3/4 view, FOV 30, framing)
 - [ ] Fix desk material gloss/tint and left-side lighting dead zone
-- [ ] Verify post-processing tiers
-- [ ] Verify responsive composition
+- [x] Verify post-processing tiers
+- [x] Verify responsive composition
+- [x] External character model slot, loader, fallback and asset contract
+- [x] Performance readout (`?perf=1`), tier override and frame-rate guard
+- [x] Chair, lamp, laptop and plant detail pass
 
 ## 15. Testing checklist (this pass)
 
@@ -179,10 +238,14 @@ material response. No new effects until the geometry and light read correctly.
 - [ ] `npm run typecheck`
 - [ ] `npm run build`
 - [ ] `npm test`
-- [ ] Render check: 1280×800 and 1920×1080, `low` and `high`
-- [ ] Render check: 390×844 (mobile composition, UI clear of the face)
-- [ ] Orbit/zoom constraint check
-- [ ] Console clean apart from the known R3F `THREE.Clock` deprecation warning
+- [x] Render check: 1280×800 `low`, 900×560 `medium`, 390×844 mobile
+- [x] External model render check with a test GLB
+- [x] Console clean apart from the known R3F `THREE.Clock` deprecation warning
+- [x] `?perf=1` shows frame rate, draw calls and triangles; `?quality=` forces a tier
+- [ ] Render check at 1920×1080 and `high`/`ultra` on a real GPU (headless could
+      not screenshot `high` in reasonable time)
+- [ ] Orbit/zoom constraint check by hand
+- [ ] Automatic tier step-down observed on a genuinely slow device
 
 ## 16. Previous pass (for reference)
 

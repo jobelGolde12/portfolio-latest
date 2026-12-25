@@ -8,6 +8,7 @@ import FallbackPanel from './FallbackPanel';
 import Hud from './ui/Hud';
 import WelcomePrompt from './ui/WelcomePrompt';
 import LoadingScreen from './ui/LoadingScreen';
+import PerfOverlay from './ui/PerfOverlay';
 import SceneErrorBoundary from './SceneErrorBoundary';
 
 const SceneCanvas = dynamic(() => import('./SceneCanvas'), { ssr: false });
@@ -57,6 +58,7 @@ function Stage() {
       )}
 
       {!broken && <Hud reducedMotion={reducedMotion} />}
+      {!broken && <PerfOverlay />}
       {!broken && <WelcomePrompt />}
 
       <AnimatePresence>{!broken && showLoader && <LoadingScreen key="loader" />}</AnimatePresence>

@@ -69,7 +69,9 @@ export const QUALITY_PROFILES: Record<QualityTier, QualityProfile> = {
     leafCount: 22,
     plantSway: true,
     postprocess: true,
-    depthOfField: true,
+    // Bokeh renders a second depth pass of the whole scene, so it stays on the
+    // top tier only; high keeps bloom, grade and the tone-mapping pass.
+    depthOfField: false,
     bloomStrength: 0.13,
     grain: 0.012,
     vignette: 0.3,
@@ -116,8 +118,10 @@ export const QUALITY_PROFILES: Record<QualityTier, QualityProfile> = {
 };
 
 const STORAGE_KEY = 'portfolio-quality-tier';
+const MANUAL_KEY = 'portfolio-quality-manual';
 const listeners = new Set<() => void>();
 let currentTier: QualityTier | null = null;
+let manualChoice = false;
 
 function isTier(value: unknown): value is QualityTier {
   return typeof value === 'string' && (QUALITY_ORDER as string[]).includes(value);
@@ -149,27 +153,55 @@ export function getQualityTier(): QualityTier {
     currentTier = 'high';
     return currentTier;
   }
+  // `?quality=low|medium|high|ultra` forces a tier for review and QA.
+  try {
+    const forced = new URLSearchParams(window.location.search).get('quality');
+    if (isTier(forced)) {
+      currentTier = forced;
+      manualChoice = true;
+      return currentTier;
+    }
+  } catch {
+    // ignore malformed URLs
+  }
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     currentTier = isTier(saved) ? saved : detectQualityTier();
+    manualChoice = window.localStorage.getItem(MANUAL_KEY) === '1';
   } catch {
     currentTier = detectQualityTier();
   }
   return currentTier;
 }
 
+/** True when the visitor picked a tier, so automatic adjustment stays off. */
+export function isQualityManual(): boolean {
+  if (!currentTier) getQualityTier();
+  return manualChoice;
+}
+
 export function getQualityProfile(tier: QualityTier = getQualityTier()): QualityProfile {
   return QUALITY_PROFILES[tier];
 }
 
-export function setQualityTier(tier: QualityTier): void {
+export function setQualityTier(tier: QualityTier, manual = true): void {
   currentTier = tier;
+  manualChoice = manual;
   try {
     window.localStorage.setItem(STORAGE_KEY, tier);
+    window.localStorage.setItem(MANUAL_KEY, manual ? '1' : '0');
   } catch {
     // Storage may be unavailable (private mode). The session value still works.
   }
   listeners.forEach((listener) => listener());
+}
+
+/** One step down the tier ladder. Used by the automatic frame-rate guard. */
+export function stepDownQuality(): QualityTier {
+  const index = QUALITY_ORDER.indexOf(getQualityTier());
+  const next = QUALITY_ORDER[Math.max(0, index - 1)];
+  if (next !== getQualityTier()) setQualityTier(next, false);
+  return next;
 }
 
 export function nextQualityTier(tier: QualityTier): QualityTier {
@@ -194,7 +226,8 @@ export function useQuality() {
   return {
     tier,
     profile: QUALITY_PROFILES[tier],
-    setTier: setQualityTier,
-    cycleTier: () => setQualityTier(nextQualityTier(tier)),
+    manual: isQualityManual(),
+    setTier: (next: QualityTier) => setQualityTier(next, true),
+    cycleTier: () => setQualityTier(nextQualityTier(tier), true),
   };
 }

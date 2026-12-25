@@ -100,9 +100,9 @@ export default function PostFx({ profile }: PostFxProps) {
       if (profile.bloomStrength > 0) {
         const bloom = new UnrealBloomPass(
           new THREE.Vector2(size.width, size.height),
-          profile.bloomStrength * 0.7,
-          0.35,
-          0.88,
+          profile.bloomStrength * 0.55,
+          0.38,
+          0.9,
         );
         composer.addPass(bloom);
         bloomRef.current = bloom;
@@ -111,8 +111,9 @@ export default function PostFx({ profile }: PostFxProps) {
       if (profile.depthOfField) {
         const bokeh = new BokehPass(scene, camera, {
           focus: 2.6,
-          aperture: 0.0036,
-          maxblur: 0.0036,
+          // Very shallow, so the site stays readable while the wall falls back.
+          aperture: 0.0018,
+          maxblur: 0.0022,
         });
         composer.addPass(bokeh);
         bokehRef.current = bokeh;
@@ -172,7 +173,7 @@ export default function PostFx({ profile }: PostFxProps) {
       if (uniforms.focus) uniforms.focus.value = camera.position.distanceTo(focusPoint);
     }
     if (bloomRef.current) {
-      bloomRef.current.strength = profile.bloomStrength * 0.7;
+      bloomRef.current.strength = profile.bloomStrength * 0.55;
     }
     composer.render(delta);
   }, 1);

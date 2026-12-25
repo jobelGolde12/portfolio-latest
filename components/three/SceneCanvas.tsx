@@ -5,6 +5,7 @@ import { Suspense, useEffect } from 'react';
 import * as THREE from 'three';
 import { setGaze } from '@/lib/character/channel';
 import { useQuality } from '@/lib/three/quality';
+import AdaptiveQuality from './AdaptiveQuality';
 import Scene from './Scene';
 
 /** Keeps the renderer DPR within the active quality tier. */
@@ -18,7 +19,7 @@ function QualityController({ dprMax }: { dprMax: number }) {
 }
 
 export default function SceneCanvas({ reducedMotion }: { reducedMotion: boolean }) {
-  const { profile } = useQuality();
+  const { profile, manual } = useQuality();
 
   const trackPointer = (event: React.PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -42,12 +43,16 @@ export default function SceneCanvas({ reducedMotion }: { reducedMotion: boolean 
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping;
           gl.toneMappingExposure = 1.06;
+          // The frame budget guard resets these counts once per frame so the
+          // numbers include the post-processing passes.
+          gl.info.autoReset = false;
           // three r188 dropped PCFSoftShadowMap; PCF + soft contact shadows are the
           // available soft-shadow combination.
           gl.shadowMap.type = THREE.PCFShadowMap;
         }}
       >
         <QualityController dprMax={profile.dprMax} />
+        <AdaptiveQuality profile={profile} manual={manual} />
         <Suspense fallback={null}>
           <Scene reducedMotion={reducedMotion} />
         </Suspense>
