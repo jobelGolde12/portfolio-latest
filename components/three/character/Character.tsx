@@ -49,8 +49,8 @@ interface Pose {
    z ≈ 0.45–0.6. Wrists rest on the desk; typing reaches the keys. */
 const POSES: Record<string, Pose> = {
   idle: {
-    wristR: [0.255, 0.777, 0.37],
-    wristL: [-0.255, 0.777, 0.37],
+    wristR: [0.245, 0.777, 0.42],
+    wristL: [-0.245, 0.777, 0.42],
     fingers: [0, -0.55, 0.82],
     palm: [0, 1, 0.08],
     spineX: -0.015,
@@ -62,8 +62,8 @@ const POSES: Record<string, Pose> = {
     headRoll: 0,
   },
   typing: {
-    wristR: [0.09, 0.788, 0.442],
-    wristL: [-0.09, 0.788, 0.442],
+    wristR: [0.098, 0.79, 0.508],
+    wristL: [-0.098, 0.79, 0.508],
     fingers: [0, -0.45, 0.89],
     palm: [0, 1, 0.12],
     spineX: 0.012,
@@ -75,8 +75,8 @@ const POSES: Record<string, Pose> = {
     headRoll: -0.025,
   },
   talking: {
-    wristR: [0.235, 0.778, 0.36],
-    wristL: [-0.235, 0.778, 0.36],
+    wristR: [0.235, 0.778, 0.41],
+    wristL: [-0.235, 0.778, 0.41],
     fingers: [0, -0.7, 0.6],
     palm: [0.1, 1, 0.15],
     spineX: -0.01,
@@ -88,8 +88,8 @@ const POSES: Record<string, Pose> = {
     headRoll: 0,
   },
   greeting: {
-    wristR: [0.24, 0.779, 0.365],
-    wristL: [-0.24, 0.779, 0.365],
+    wristR: [0.24, 0.779, 0.415],
+    wristL: [-0.24, 0.779, 0.415],
     fingers: [0, -0.78, 0.5],
     palm: [0.08, 1, 0.15],
     spineX: -0.02,
@@ -101,8 +101,8 @@ const POSES: Record<string, Pose> = {
     headRoll: 0.02,
   },
   thinking: {
-    wristR: [0.24, 0.777, 0.36],
-    wristL: [-0.24, 0.777, 0.36],
+    wristR: [0.24, 0.777, 0.41],
+    wristL: [-0.24, 0.777, 0.41],
     fingers: [0, -0.72, 0.62],
     palm: [0.06, 1, 0.12],
     spineX: -0.01,
@@ -114,8 +114,8 @@ const POSES: Record<string, Pose> = {
     headRoll: 0.05,
   },
   listening: {
-    wristR: [0.25, 0.777, 0.37],
-    wristL: [-0.25, 0.777, 0.37],
+    wristR: [0.24, 0.777, 0.42],
+    wristL: [-0.24, 0.777, 0.42],
     fingers: [0, -0.57, 0.8],
     palm: [0, 1, 0.08],
     spineX: -0.01,
@@ -202,14 +202,15 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
       [0.1, 0.215],
     ]);
 
+    // Narrow V opening from the collar down to the tie knot.
     const shirtShape = new THREE.Shape();
-    shirtShape.moveTo(-0.052, 0.205);
-    shirtShape.lineTo(0.052, 0.205);
-    shirtShape.lineTo(0.03, 0.13);
-    shirtShape.lineTo(0.011, 0.096);
-    shirtShape.lineTo(0, 0.088);
-    shirtShape.lineTo(-0.011, 0.096);
-    shirtShape.lineTo(-0.03, 0.13);
+    shirtShape.moveTo(-0.041, 0.203);
+    shirtShape.lineTo(0.041, 0.203);
+    shirtShape.lineTo(0.026, 0.155);
+    shirtShape.lineTo(0.012, 0.126);
+    shirtShape.lineTo(0, 0.12);
+    shirtShape.lineTo(-0.012, 0.126);
+    shirtShape.lineTo(-0.026, 0.155);
     shirtShape.closePath();
 
     const tieShape = new THREE.Shape();
@@ -400,10 +401,22 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
                 receiveShadow
               />
 
-              {/* Shoulder line — a suit jacket is squared, not sloped */}
-              <mesh material={suitMaterial} position={[0, 0.162, -0.004]} scale={[0.182, 0.054, 0.108]} castShadow>
+              {/* Shoulder line — trapezius mass between the neck and the arm sockets */}
+              <mesh material={suitMaterial} position={[0, 0.156, -0.006]} scale={[0.152, 0.046, 0.1]} castShadow>
                 <sphereGeometry args={[1, 32, 20]} />
               </mesh>
+              {/* Deltoid caps, so the sleeves start from a shoulder instead of a barrel */}
+              {([-1, 1] as const).map((side) => (
+                <mesh
+                  key={`deltoid-${side}`}
+                  material={suitMaterial}
+                  position={[side * 0.15, 0.14, -0.004]}
+                  scale={[0.062, 0.058, 0.062]}
+                  castShadow
+                >
+                  <sphereGeometry args={[1, 24, 16]} />
+                </mesh>
+              ))}
 
               {/* Shirt opening */}
               <mesh geometry={geometry.shirt} material={shirtMaterial} position={[0, 0, 0.116]} />
@@ -413,7 +426,7 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
                 args={[0.044, 0.05, 0.004]}
                 radius={0.0015}
                 smoothness={2}
-                position={[0, 0.115, 0.1285]}
+                position={[0, 0.145, 0.1285]}
                 material={tieMaterial}
               />
               <mesh geometry={geometry.tie} material={tieMaterial} position={[0, 0, 0.124]} />
@@ -421,7 +434,7 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
                 args={[0.038, 0.032, 0.018]}
                 radius={0.006}
                 smoothness={3}
-                position={[0, 0.17, 0.125]}
+                position={[0, 0.178, 0.124]}
                 rotation={[0.12, 0, 0]}
                 material={tieMaterial}
               />
@@ -464,15 +477,16 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
               ))}
 
               {/* Shirt collar band */}
-              <mesh material={shirtMaterial} position={[0, 0.2, 0.01]} rotation={[0.06, 0, 0]}>
-                <cylinderGeometry args={[0.047, 0.051, 0.042, 24, 1, true]} />
+              {/* Collar band sits high, close to the jaw, as in the reference photo. */}
+              <mesh material={shirtMaterial} position={[0, 0.212, 0.012]} rotation={[0.06, 0, 0]}>
+                <cylinderGeometry args={[0.042, 0.05, 0.072, 28, 1, true]} />
               </mesh>
               {/* Shirt collar points (left/right) */}
               {([-1, 1] as const).map((side) => (
                 <mesh
                   key={`collar-point-${side}`}
                   material={shirtMaterial}
-                  position={[side * 0.028, 0.195, 0.062]}
+                  position={[side * 0.028, 0.207, 0.062]}
                   rotation={[0.55, side * 0.35, side * 0.15]}
                 >
                   <boxGeometry args={[0.034, 0.003, 0.055]} />
@@ -510,23 +524,24 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
 
             {/* Neck */}
             <group position={[0, NECK_Y, 0]}>
-              <mesh material={skinMaterial} position={[0, 0.016, 0]} castShadow>
-                <cylinderGeometry args={[0.047, 0.058, 0.125, 24]} />
+              <mesh material={skinMaterial} position={[0, 0.022, 0]} castShadow receiveShadow>
+                <cylinderGeometry args={[0.04, 0.055, 0.15, 24]} />
               </mesh>
               {/* Sternocleidomastoid muscles on each side of the neck */}
               {([-1, 1] as const).map((side) => (
                 <mesh
                   key={`scm-${side}`}
                   material={skinMaterial}
-                  position={[side * 0.032, 0.016, 0.012]}
+                  position={[side * 0.031, 0.016, 0.012]}
                   rotation={[0.15, side * 0.35, side * 0.55]}
                   castShadow
+                  receiveShadow
                 >
                   <capsuleGeometry args={[0.007, 0.11, 4, 10]} />
                 </mesh>
               ))}
               <group ref={neckRef}>
-                <group ref={headRef} position={[0, 0.134, 0.006]}>
+                <group ref={headRef} position={[0, 0.139, 0.008]}>
                   <Head motion={motion} reducedMotion={reducedMotion} />
                 </group>
               </group>
@@ -541,7 +556,7 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
                 <group key={`arm-${side}`} position={[side * SHOULDER.x, SHOULDER.y, 0]}>
                   <group ref={upper}>
                     <mesh material={suitMaterial} position={[0, -UPPER_ARM / 2, 0]} castShadow>
-                      <capsuleGeometry args={[0.044, UPPER_ARM - 0.09, 6, 18]} />
+                      <capsuleGeometry args={[0.039, UPPER_ARM - 0.08, 6, 18]} />
                     </mesh>
                     {/* Subtle sleeve crease near the elbow */}
                     <mesh
@@ -550,11 +565,11 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
                       rotation={[Math.PI / 2 + 0.12, 0, 0]}
                       scale={[1, 0.9, 1]}
                     >
-                      <torusGeometry args={[0.041, 0.005, 6, 18]} />
+                                              <torusGeometry args={[0.037, 0.0045, 6, 18]} />
                     </mesh>
                     <group ref={fore} position={[0, -UPPER_ARM, 0]}>
                       <mesh material={suitMaterial} position={[0, -FOREARM / 2, 0]} castShadow>
-                        <capsuleGeometry args={[0.042, FOREARM - 0.11, 6, 16]} />
+                        <capsuleGeometry args={[0.036, FOREARM - 0.1, 6, 16]} />
                       </mesh>
                       {/* Sleeve fold at the inner elbow */}
                       <mesh
@@ -563,7 +578,7 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
                         rotation={[Math.PI / 2 - 0.1, 0, 0]}
                         scale={[1, 0.92, 1]}
                       >
-                        <torusGeometry args={[0.04, 0.0045, 6, 18]} />
+                        <torusGeometry args={[0.035, 0.004, 6, 18]} />
                       </mesh>
                       {/* Jacket cuff */}
                       <mesh
@@ -571,11 +586,11 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
                         position={[0, -FOREARM + 0.068, 0]}
                         rotation={[Math.PI / 2, 0, 0]}
                       >
-                        <torusGeometry args={[0.0355, 0.0075, 8, 20]} />
+                        <torusGeometry args={[0.0325, 0.0065, 8, 20]} />
                       </mesh>
                       {/* White shirt cuff */}
-                      <mesh material={shirtMaterial} position={[0, -FOREARM + 0.038, 0]}>
-                        <cylinderGeometry args={[0.035, 0.033, 0.022, 20]} />
+                      <mesh material={shirtMaterial} position={[0, -FOREARM + 0.036, 0]}>
+                        <cylinderGeometry args={[0.031, 0.0295, 0.02, 20]} />
                       </mesh>
                       <group ref={hand} position={[0, -FOREARM + 0.02, 0]}>
                         <Hand motion={motion} side={side} reducedMotion={reducedMotion} />

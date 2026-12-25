@@ -41,7 +41,7 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
   const scleraMaterial = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
-        color: '#d8cec1',
+        color: '#cbc0b1',
         roughness: 0.34,
         metalness: 0,
         clearcoat: 0.5,
@@ -74,10 +74,10 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
         roughness: 0.03,
         metalness: 0,
         transparent: true,
-        opacity: 0.05,
+        opacity: 0.04,
         clearcoat: 1,
-        clearcoatRoughness: 0.02,
-        envMapIntensity: 2.4,
+        clearcoatRoughness: 0.04,
+        envMapIntensity: 1.0,
         depthWrite: false,
       }),
     [],
@@ -87,22 +87,30 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
       new THREE.MeshBasicMaterial({
         color: '#ffffff',
         transparent: true,
-        opacity: 0.6,
+        opacity: 0.34,
         toneMapped: false,
       }),
+    [],
+  );
+  const teethMaterial = useMemo(
+    () => new THREE.MeshStandardMaterial({ color: '#d8d2c6', roughness: 0.45, metalness: 0 }),
+    [],
+  );
+  const glassesMaterial = useMemo(
+    () => new THREE.MeshStandardMaterial({ color: '#0c0b0a', roughness: 0.58, metalness: 0.12 }),
     [],
   );
   const hairMaterial = useMemo(() => {
     const material = new THREE.MeshPhysicalMaterial({
       color: HAIR,
-      roughness: 0.96,
-      metalness: 0.02,
-      sheen: 0.7,
-      sheenColor: new THREE.Color('#736a60'),
-      sheenRoughness: 0.5,
-      clearcoat: 0.05,
-      clearcoatRoughness: 0.5,
-      envMapIntensity: 0.7,
+      roughness: 0.78,
+      metalness: 0.04,
+      sheen: 0.85,
+      sheenColor: new THREE.Color('#7a7168'),
+      sheenRoughness: 0.42,
+      clearcoat: 0.12,
+      clearcoatRoughness: 0.38,
+      envMapIntensity: 0.8,
     });
     const cotton = getCottonTextures();
     material.normalMap = withRepeat(cotton.normalMap, 5, 9);
@@ -138,10 +146,11 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
   const lidRight = useRef<THREE.Group>(null);
   const browLeft = useRef<THREE.Group>(null);
   const browRight = useRef<THREE.Group>(null);
-  const upperLip = useRef<THREE.Mesh>(null);
+  const upperLip = useRef<THREE.Group>(null);
   const lowerLip = useRef<THREE.Mesh>(null);
   const mouthCavity = useRef<THREE.Mesh>(null);
   const noseBridge = useRef<THREE.Mesh>(null);
+  const teethRef = useRef<THREE.Group>(null);
 
   const blink = useRef({
     value: 0,
@@ -216,7 +225,7 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
       }
     }
 
-    const lidAngle = 0.14 + state.value * 0.76;
+    const lidAngle = 0.06 + state.value * 0.84;
     if (lidLeft.current) lidLeft.current.rotation.x = lidAngle;
     if (lidRight.current) lidRight.current.rotation.x = lidAngle;
 
@@ -247,6 +256,8 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
       lowerLip.current.position.y = -0.0635 - open * 0.013;
       lowerLip.current.rotation.x = 0.16 + open * 0.2;
     }
+    // Teeth stay hidden behind the lips until the mouth actually opens.
+    if (teethRef.current) teethRef.current.visible = open > 0.07;
 
     // --- gaze: pointer gaze + micro-saccades + laptop attention ---------
     const gazeX = THREE.MathUtils.clamp(motion.gazeX, -1, 1);
@@ -322,32 +333,21 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
 
                   {/* Ears with inner concha detail */}
       {([-1, 1] as const).map((side) => (
-        <group key={`ear-${side}`} position={[side * 0.09, 0.002, -0.008]} rotation={[0, side * 0.35, 0]}>
-          <mesh material={skinMaterial} scale={[0.011, 0.026, 0.017]} castShadow>
+        <group key={`ear-${side}`} position={[side * 0.087, 0.001, -0.012]} rotation={[0, side * 0.5, side * 0.08]}>
+          <mesh material={skinMaterial} scale={[0.0085, 0.023, 0.014]} castShadow receiveShadow>
             <sphereGeometry args={[1, 24, 18]} />
           </mesh>
-          <mesh material={earInnerMaterial} position={[side * -0.001, -0.002, 0.008]} scale={[0.006, 0.016, 0.008]}>
+          <mesh material={earInnerMaterial} position={[side * -0.0005, -0.002, 0.0065]} scale={[0.0045, 0.013, 0.006]}> 
             <sphereGeometry args={[1, 16, 12]} />
           </mesh>
         </group>
       ))}
 
-      {/* Neck filler so the jaw does not look detached */}
-      <mesh material={skinMaterial} position={[0, -0.1, -0.008]} scale={[0.048, 0.045, 0.048]}>
-        <sphereGeometry args={[1, 20, 16]} />
+      {/* Neck plug: wider than the jaw base so the head-to-neck join is a smooth
+          shadow line instead of a ragged intersection. */}
+      <mesh material={skinMaterial} position={[0, -0.062, -0.01]} scale={[0.043, 0.052, 0.043]} receiveShadow>
+        <sphereGeometry args={[1, 24, 18]} />
       </mesh>
-
-      {/* Ear helix / antihelix detail */}
-      {([-1, 1] as const).map((side) => (
-        <group key={`ear-helix-${side}`} position={[side * 0.09, 0.002, -0.008]} rotation={[0, side * 0.35, 0]}>
-          <mesh material={skinMaterial} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[0.019, 0.0022, 8, 24]} />
-          </mesh>
-          <mesh material={skinMaterial} position={[0, -0.004, 0.002]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[0.012, 0.0018, 6, 20, Math.PI]} />
-          </mesh>
-        </group>
-      ))}
 
       {/* Nose sidewalls for a more defined bridge */}
       {([-1, 1] as const).map((side) => (
@@ -367,20 +367,18 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
               <mesh material={scleraMaterial}>
                 <sphereGeometry args={[0.0194, 32, 24]} />
               </mesh>
-              {/* Iris — sits just in front of the sclera so it stays visible */}
-              <group position={[0, 0, 0.0195]}>
-                <mesh material={irisMaterial}>
-                  <circleGeometry args={[0.012, 36]} />
-                </mesh>
-                {/* Pupil */}
-                <mesh material={pupilMaterial} position={[0, 0, 0.0004]}>
-                  <circleGeometry args={[0.005, 24]} />
-                </mesh>
-                {/* Small catchlight, offset toward the key light */}
-                <mesh material={catchlightMaterial} position={[0.0032, 0.004, 0.0011]}>
-                  <circleGeometry args={[0.0009, 12]} />
-                </mesh>
-              </group>
+              {/* Iris — a curved cap on the eyeball, not a flat pasted disc */}
+              <mesh material={irisMaterial} rotation={[Math.PI / 2, 0, 0]}>
+                <sphereGeometry args={[0.0196, 28, 16, 0, Math.PI * 2, 0, 0.66]} />
+              </mesh>
+              {/* Pupil */}
+              <mesh material={pupilMaterial} position={[0, 0, 0.0197]}>
+                <circleGeometry args={[0.0048, 24]} />
+              </mesh>
+              {/* Small catchlight, offset toward the key light */}
+              <mesh material={catchlightMaterial} position={[0.0034, 0.004, 0.0205]}>
+                <circleGeometry args={[0.0008, 12]} />
+              </mesh>
               {/* Wet cornea shell — catches environment reflections */}
               <mesh material={corneaMaterial}>
                 <sphereGeometry args={[0.0203, 32, 24]} />
@@ -389,20 +387,20 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
             {/* Upper eyelid shell with lash line along its front edge */}
             <group ref={lidRef} rotation={[0.14, 0, 0]}>
               <mesh material={skinMaterial}>
-                <sphereGeometry args={[0.0206, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.43]} />
+                <sphereGeometry args={[0.0207, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.38]} />
               </mesh>
-              <mesh material={lashMaterial} position={[0, 0.0046, 0]} rotation={[Math.PI / 2, 0, 0]}>
-                <torusGeometry args={[0.0204, 0.00085, 6, 24, Math.PI]} />
+              <mesh material={lashMaterial} position={[0, 0.0052, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                <torusGeometry args={[0.0205, 0.0006, 6, 24, Math.PI]} />
               </mesh>
             </group>
             {/* Lower lid ridge */}
             <mesh material={skinMaterial} position={[0, -0.0092, 0.0115]} scale={[0.0178, 0.0038, 0.0075]}>
               <sphereGeometry args={[1, 16, 12]} />
             </mesh>
-            {/* Upper-lid crease */}
-            <mesh position={[0, 0.0128, 0.0132]} scale={[0.0182, 0.002, 0.0038]}>
+            {/* Upper-lid crease — a soft shadow line, not a highlight */}
+            <mesh position={[0, 0.0124, 0.0126]} scale={[0.0178, 0.0014, 0.003]}>
               <sphereGeometry args={[1, 16, 12]} />
-              <meshStandardMaterial color="#8a5e42" roughness={1} transparent opacity={0.5} />
+              <meshStandardMaterial color="#5d3b28" roughness={1} transparent opacity={0.35} />
             </mesh>
           </group>
         );
@@ -417,56 +415,57 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
         >
           <mesh
             material={browMaterial}
-            position={[side * 0.031, 0, 0.088]}
-            rotation={[0.1, side * -0.28, Math.PI / 2 - side * 0.1]}
+            position={[side * 0.032, 0, 0.0875]}
+            rotation={[0.12, side * -0.26, Math.PI / 2 - side * 0.06]}
+            scale={[1, 1, 0.62]}
           >
-            <capsuleGeometry args={[0.0025, 0.03, 4, 10]} />
+            <capsuleGeometry args={[0.0034, 0.028, 4, 12]} />
           </mesh>
           <mesh
             material={browMaterial}
-            position={[side * 0.047, -0.0022, 0.0835]}
-            rotation={[0.1, side * -0.42, Math.PI / 2 - side * 0.42]}
+            position={[side * 0.049, -0.0026, 0.0832]}
+            rotation={[0.12, side * -0.4, Math.PI / 2 - side * 0.34]}
+            scale={[1, 1, 0.55]}
           >
-            <capsuleGeometry args={[0.0018, 0.014, 4, 8]} />
+            <capsuleGeometry args={[0.0026, 0.013, 4, 10]} />
           </mesh>
         </group>
       ))}
 
-      {/* Glasses — thin black rims, matching the reference portrait */}
-      <group position={[0, 0.0155, 0.095]}>
+      {/* Glasses — thin matte acetate rims, matching the reference portrait.
+          Kept low-contrast so they frame the eyes instead of drawing white rings. */}
+      <group position={[0, 0.0155, 0.0955]}>
         {([-1, 1] as const).map((side) => (
-          <mesh key={`rim-${side}`} position={[side * 0.0335, 0, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[0.0205, 0.0012, 8, 32]} />
-            <meshStandardMaterial color="#0a0a0a" roughness={0.35} metalness={0.6} />
+          <mesh key={`rim-${side}`} position={[side * 0.0335, 0, 0]} rotation={[Math.PI / 2, 0, 0]} material={glassesMaterial}>
+            <torusGeometry args={[0.0206, 0.0007, 6, 32]} />
           </mesh>
         ))}
-        <mesh position={[0, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.001, 0.001, 0.022, 8]} />
-          <meshStandardMaterial color="#0a0a0a" roughness={0.35} metalness={0.6} />
+        <mesh position={[0, 0.0015, 0]} rotation={[0, 0, Math.PI / 2]} material={glassesMaterial}>
+          <cylinderGeometry args={[0.0008, 0.0008, 0.023, 8]} />
         </mesh>
         {([-1, 1] as const).map((side) => (
-          <mesh key={`temple-${side}`} position={[side * 0.054, -0.002, -0.018]} rotation={[0, side * 0.15, 0]}>
-            <boxGeometry args={[0.0012, 0.002, 0.06]} />
-            <meshStandardMaterial color="#0a0a0a" roughness={0.35} metalness={0.6} />
+          <mesh key={`temple-${side}`} position={[side * 0.045, -0.001, -0.022]} rotation={[0, side * 0.06, 0]} material={glassesMaterial}>
+            <boxGeometry args={[0.0011, 0.0018, 0.045]} />
           </mesh>
         ))}
       </group>
 
-      {/* Nose */}
-      <mesh ref={noseBridge} material={skinMaterial} position={[0, 0.013, 0.094]} rotation={[-0.28, 0, 0]} castShadow>
-        <capsuleGeometry args={[0.0076, 0.03, 6, 18]} />
+      {/* Nose — bridge, tip, and two alae so the profile actually projects */}
+      <mesh ref={noseBridge} material={skinMaterial} position={[0, 0.014, 0.0945]} rotation={[-0.3, 0, 0]} castShadow>
+        <capsuleGeometry args={[0.0082, 0.034, 6, 18]} />
       </mesh>
-      <mesh material={skinMaterial} position={[0, -0.0065, 0.097]} scale={[1, 0.88, 1]} castShadow>
-        <sphereGeometry args={[0.0102, 24, 18]} />
+      <mesh material={skinMaterial} position={[0, -0.0075, 0.1005]} scale={[1.05, 0.9, 1.05]} castShadow>
+        <sphereGeometry args={[0.0112, 24, 18]} />
       </mesh>
       {([-1, 1] as const).map((side) => (
         <mesh
           key={`nostril-${side}`}
           material={skinMaterial}
-          position={[side * 0.0102, -0.011, 0.0925]}
-          scale={[1, 0.8, 1]}
+          position={[side * 0.0112, -0.0118, 0.094]} 
+          scale={[1, 0.82, 1]}
+          castShadow
         >
-          <sphereGeometry args={[0.0065, 18, 14]} />
+          <sphereGeometry args={[0.0074, 18, 14]} />
         </mesh>
       ))}
       {([-1, 1] as const).map((side) => (
@@ -481,43 +480,48 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
         <circleGeometry args={[0.0182, 24]} />
         <meshStandardMaterial color="#3c1618" roughness={0.9} />
       </mesh>
-      <mesh
-        ref={upperLip}
-        material={lipMaterial}
-        position={[0, -0.049, 0.0865]}
-        rotation={[-0.1, 0, 0]}
-        scale={[0.0198, 0.0052, 0.0066]}
-      >
-        <sphereGeometry args={[1, 24, 14]} />
-      </mesh>
-      <mesh position={[0, -0.0558, 0.0868]} scale={[0.0192, 0.0014, 0.0022]}>
+      {/* Upper lip — two halves angled to give a soft cupid's bow */}
+      <group ref={upperLip} position={[0, -0.0488, 0.0872]}>
+        {([-1, 1] as const).map((side) => (
+          <mesh
+            key={`upper-lip-${side}`}
+            material={lipMaterial}
+            position={[side * 0.0088, 0, 0]}
+            rotation={[0, 0, side * 0.16]}
+            scale={[0.0102, 0.0046, 0.0062]}
+          >
+            <sphereGeometry args={[1, 20, 12]} />
+          </mesh>
+        ))}
+      </group>
+      <mesh position={[0, -0.0556, 0.0878]} scale={[0.0186, 0.0012, 0.002]}> 
         <sphereGeometry args={[1, 20, 12]} />
-        <meshStandardMaterial color="#5f2f2c" roughness={0.7} />
+        <meshStandardMaterial color="#5a2c29" roughness={0.75} />
       </mesh>
       <mesh
         ref={lowerLip}
         material={lipMaterial}
-        position={[0, -0.063, 0.0845]}
+        position={[0, -0.0625, 0.0862]}
         rotation={[0.16, 0, 0]}
-        scale={[0.0174, 0.006, 0.0072]}
+        scale={[0.0168, 0.006, 0.0072]}
       >
         <sphereGeometry args={[1, 24, 14]} />
       </mesh>
 
-      {/* Teeth — upper and lower arc, visible when the mouth opens */}
-      <mesh position={[0, -0.0505, 0.0885]} rotation={[0.05, 0, 0]}>
-        <torusGeometry args={[0.015, 0.0026, 6, 24, Math.PI]} />
-        <meshStandardMaterial color="#f1ece2" roughness={0.35} />
-      </mesh>
-      <mesh position={[0, -0.061, 0.0875]} rotation={[-0.05, 0, 0]}>
-        <torusGeometry args={[0.014, 0.0024, 6, 24, Math.PI]} />
-        <meshStandardMaterial color="#e8e2d6" roughness={0.38} />
-      </mesh>
-      {/* Tongue */}
-      <mesh position={[0, -0.0585, 0.084]} scale={[0.012, 0.004, 0.009]}>
-        <sphereGeometry args={[1, 16, 12]} />
-        <meshStandardMaterial color="#b86a6a" roughness={0.6} />
-      </mesh>
+      {/* Teeth — recessed inside the mouth and only shown while it opens */}
+      <group ref={teethRef} visible={false}>
+        <mesh position={[0, -0.0505, 0.0822]} rotation={[0.05, 0, 0]} material={teethMaterial}>
+          <torusGeometry args={[0.0138, 0.002, 6, 24, Math.PI]} />
+        </mesh>
+        <mesh position={[0, -0.0605, 0.0812]} rotation={[-0.05, 0, 0]} material={teethMaterial}>
+          <torusGeometry args={[0.0128, 0.0018, 6, 24, Math.PI]} />
+        </mesh>
+        {/* Tongue */}
+        <mesh position={[0, -0.0585, 0.0785]} scale={[0.011, 0.0035, 0.008]}>
+          <sphereGeometry args={[1, 16, 12]} />
+          <meshStandardMaterial color="#9a5c58" roughness={0.6} />
+        </mesh>
+      </group>
 
       {/* Philtrum shadow keeps the mouth from floating */}
       <mesh position={[0, -0.03, 0.0905]} scale={[0.012, 0.008, 0.004]}>

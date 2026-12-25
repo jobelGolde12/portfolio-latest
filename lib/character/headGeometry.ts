@@ -17,9 +17,9 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 function applyHairline(vertex: THREE.Vector3): void {
   const front = Math.max(0, vertex.z);
   const side = Math.abs(vertex.x);
-  vertex.y += 1.05 * Math.pow(front, 0.75) + 0.03 * front * vertex.x;
-  vertex.y += 0.45 * smoothstep(0.3, 0.9, side) * (1 - front);
-  vertex.y += 0.2 * smoothstep(0.25, 0.8, side) * smoothstep(0.3, 0.95, front);
+  vertex.y += 0.74 * Math.pow(front, 0.75) + 0.02 * front * vertex.x;
+  vertex.y += 0.3 * smoothstep(0.3, 0.9, side) * (1 - front);
+  vertex.y += 0.14 * smoothstep(0.25, 0.8, side) * smoothstep(0.3, 0.95, front);
   const top = smoothstep(-0.3, 0.8, vertex.y);
   vertex.x *= 1 + 0.035 * top;
   vertex.z *= 1 + 0.045 * top;
@@ -83,6 +83,17 @@ function shapeSkull(v: THREE.Vector3): void {
     z += 0.042 * chin * smoothstep(0.35, 1, z);
   }
 
+  // Jaw underside: compress the lower pole into a shallow dome so the neck
+  // meets a real surface. Without this, the sphere's bottom spike leaves a
+  // ragged seam where the head and neck overlap.
+  if (yy < -0.5) {
+    const t = Math.min(1, (-0.5 - yy) / 0.5);
+    yy = -0.5 - t * 0.13;
+    const narrow = 1 - 0.22 * t * t;
+    x *= narrow;
+    z *= 0.88 + 0.12 * narrow;
+  }
+
   // Subtle asymmetry: one side of the face is slightly fuller.
   if (v.x > 0) x *= 1.008;
 
@@ -137,7 +148,7 @@ export function createHairGeometry(
     position.setXYZ(i, vertex.x, vertex.y, vertex.z);
   }
 
-  geometry.scale(HEAD_SCALE.x * 1.02, HEAD_SCALE.y * 1.08, HEAD_SCALE.z * 1.02);
+  geometry.scale(HEAD_SCALE.x * 1.022, HEAD_SCALE.y * 1.045, HEAD_SCALE.z * 1.022);
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   return geometry;
@@ -170,9 +181,9 @@ export function createHairStrands(count = 700): StrandTransform[] {
   const sweep = new THREE.Vector3(0, 0.55, -0.55);
 
   const scale = new THREE.Vector3(
-    HEAD_SCALE.x * 1.035,
-    HEAD_SCALE.y * 1.03,
-    HEAD_SCALE.z * 1.035,
+    HEAD_SCALE.x * 1.026,
+    HEAD_SCALE.y * 1.026,
+    HEAD_SCALE.z * 1.026,
   );
 
   let attempts = 0;
@@ -194,19 +205,20 @@ export function createHairStrands(count = 700): StrandTransform[] {
     if (point.y < -0.26) continue;
 
     normal.copy(point).normalize();
-    // Sweep the strands backwards from the hairline, with per-strand variation.
+    // Strands lie almost flat along the surface and sweep back, so they read
+    // as hair texture instead of grass spikes.
     direction
       .copy(normal)
-      .multiplyScalar(0.3)
-      .add(sweep)
-      .add(new THREE.Vector3((random() - 0.5) * 0.35, (random() - 0.5) * 0.2, (random() - 0.5) * 0.3))
+      .multiplyScalar(0.82)
+      .add(sweep.clone().multiplyScalar(0.28))
+      .add(new THREE.Vector3((random() - 0.5) * 0.3, (random() - 0.5) * 0.16, (random() - 0.5) * 0.26))
       .normalize();
 
     quaternion.setFromUnitVectors(up, direction);
 
     const top = smoothstep(-0.2, 0.7, point.y);
-    const length = 0.007 + top * 0.01 + random() * 0.005;
-    const thickness = 0.55 + random() * 0.45;
+    const length = 0.0035 + top * 0.004 + random() * 0.0025;
+    const thickness = 0.5 + random() * 0.45;
 
     strands.push({
       position: [point.x * scale.x, point.y * scale.y, point.z * scale.z],

@@ -46,12 +46,12 @@ export function createSkinMaterial(color = '#ffffff'): THREE.MeshPhysicalMateria
     sheenRoughness: 0.85,
     // Subsurface approximation: skin is not opaque. Keep values modest so
     // the face does not turn waxy or glassy under the portfolio lights.
-    transmission: 0.05,
-    thickness: 0.35,
+    transmission: 0.035,
+    thickness: 0.3,
     ior: 1.4,
-    attenuationColor: new THREE.Color('#f2b89a'),
-    attenuationDistance: 0.55,
-    envMapIntensity: 0.7,
+    attenuationColor: new THREE.Color('#e8b598'),
+    attenuationDistance: 0.9,
+    envMapIntensity: 0.62,
   });
   return applyDetail(material, getSkinTextures(), [2, 2], 0.4);
 }
@@ -84,12 +84,12 @@ export function createSuitMaterial(color = SUIT): THREE.MeshPhysicalMaterial {
     color,
     roughness: 0.94,
     metalness: 0,
-    sheen: 0.22,
-    sheenColor: new THREE.Color('#6e7c96'),
+    sheen: 0.18,
+    sheenColor: new THREE.Color('#5d6b84'),
     sheenRoughness: 0.92,
-    clearcoat: 0.04,
+    clearcoat: 0.03,
     clearcoatRoughness: 0.6,
-    envMapIntensity: 0.45,
+    envMapIntensity: 0.3,
   });
   return applyDetail(material, getWoolTextures(), [7, 7], 0.62);
 }
