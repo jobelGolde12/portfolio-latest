@@ -72,10 +72,10 @@ export function shapeSkull(v: THREE.Vector3): void {
   z += 0.03 * muzzle;
 
   // Eye sockets — the eyeballs sit inside them instead of on the surface.
-  const socketX = (Math.abs(v.x) - 0.36) / 0.2;
-  const socketY = (y - 0.15) / 0.15;
-  const socket = Math.exp(-(socketX * socketX + socketY * socketY)) * smoothstep(0.2, 0.85, z);
-  z -= 0.075 * socket;
+  const socketX = (Math.abs(v.x) - 0.385) / 0.21;
+  const socketY = (y - 0.14) / 0.135;
+  const socket = Math.exp(-(socketX ** 4 + socketY ** 4)) * smoothstep(0.2, 0.85, z);
+  z -= 0.14 * socket;
 
   // Cheekbones, slightly wider than the jaw.
   const side = smoothstep(0.15, 0.95, Math.abs(v.x));

@@ -58,10 +58,10 @@ export function createSkinMaterial(color = '#ffffff'): THREE.MeshPhysicalMateria
 
 export function createLipMaterial(): THREE.MeshPhysicalMaterial {
   return new THREE.MeshPhysicalMaterial({
-    color: '#9c6557',
-    roughness: 0.5,
+    color: '#8c5449',
+    roughness: 0.62,
     metalness: 0,
-    clearcoat: 0.35,
+    clearcoat: 0.14,
     clearcoatRoughness: 0.4,
     sheen: 0.3,
     sheenColor: new THREE.Color('#e5a08c'),
