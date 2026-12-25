@@ -541,7 +541,7 @@ export default function Character({ motion, state, reducedMotion }: CharacterPro
                 </mesh>
               ))}
               <group ref={neckRef}>
-                <group ref={headRef} position={[0, 0.139, 0.008]}>
+                <group ref={headRef} position={[0, 0.156, 0.008]}>
                   <Head motion={motion} reducedMotion={reducedMotion} />
                 </group>
               </group>

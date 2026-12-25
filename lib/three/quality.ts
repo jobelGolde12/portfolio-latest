@@ -22,6 +22,8 @@ export interface QualityProfile {
   /** MSAA samples for the post-processing render target. 0 = off. */
   msaa: number;
   hairStrands: number;
+  /** Curve segments per hair strand. */
+  hairSegments: number;
   /** Width/height segments for the head sphere. */
   headSegments: [number, number];
   leafCount: number;
@@ -45,7 +47,8 @@ export const QUALITY_PROFILES: Record<QualityTier, QualityProfile> = {
     contactShadowResolution: 1024,
     envResolution: 256,
     msaa: 4,
-    hairStrands: 900,
+    hairStrands: 14000,
+    hairSegments: 8,
     headSegments: [128, 96],
     leafCount: 26,
     plantSway: true,
@@ -64,7 +67,8 @@ export const QUALITY_PROFILES: Record<QualityTier, QualityProfile> = {
     contactShadowResolution: 512,
     envResolution: 128,
     msaa: 4,
-    hairStrands: 700,
+    hairStrands: 10000,
+    hairSegments: 7,
     headSegments: [112, 84],
     leafCount: 22,
     plantSway: true,
@@ -85,7 +89,8 @@ export const QUALITY_PROFILES: Record<QualityTier, QualityProfile> = {
     contactShadowResolution: 384,
     envResolution: 128,
     msaa: 2,
-    hairStrands: 480,
+    hairStrands: 6000,
+    hairSegments: 6,
     headSegments: [96, 72],
     leafCount: 16,
     plantSway: true,
@@ -104,7 +109,8 @@ export const QUALITY_PROFILES: Record<QualityTier, QualityProfile> = {
     contactShadowResolution: 256,
     envResolution: 64,
     msaa: 0,
-    hairStrands: 260,
+    hairStrands: 5000,
+    hairSegments: 4,
     headSegments: [72, 56],
     leafCount: 12,
     plantSway: false,

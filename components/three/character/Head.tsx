@@ -1,18 +1,16 @@
 'use client';
 
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import {
-  createHairGeometry,
-  createHairStrands,
-  createHeadGeometry,
-} from '@/lib/character/headGeometry';
-import { HAIR, SKIN, SKIN_DEEP } from '@/lib/character/palette';
+import { createHairStrandGeometry, createScalpGeometry } from '@/lib/character/hairGeometry';
+import { createHeadGeometry } from '@/lib/character/headGeometry';
+import { SKIN, SKIN_DEEP } from '@/lib/character/palette';
 import type { CharacterMotion } from '@/lib/character/store';
+import { createScalpMaterial, createStrandMaterial } from '@/lib/three/hairMaterial';
 import { createLipMaterial, createSkinMaterial } from '@/lib/three/materials';
 import { useQuality } from '@/lib/three/quality';
-import { getCottonTextures, getIrisTexture, withRepeat } from '@/lib/three/textures';
+import { getIrisTexture } from '@/lib/three/textures';
 
 interface HeadProps {
   motion: CharacterMotion;
@@ -21,20 +19,20 @@ interface HeadProps {
 
 const damp = THREE.MathUtils.damp;
 
-/** A few forward-swept fringe clumps soften the hairline silhouette. */
-
-
 export default function Head({ motion, reducedMotion }: HeadProps) {
   const { profile } = useQuality();
   const headGeometry = useMemo(
     () => createHeadGeometry(profile.headSegments[0], profile.headSegments[1]),
     [profile.headSegments],
   );
-  const hairGeometry = useMemo(
-    () => createHairGeometry(profile.headSegments[0], profile.headSegments[1]),
+  const scalpGeometry = useMemo(
+    () => createScalpGeometry(profile.headSegments[0], profile.headSegments[1]),
     [profile.headSegments],
   );
-  const strands = useMemo(() => createHairStrands(profile.hairStrands), [profile.hairStrands]);
+  const strandGeometry = useMemo(
+    () => createHairStrandGeometry(profile.hairStrands, profile.hairSegments),
+    [profile.hairStrands, profile.hairSegments],
+  );
 
   const skinMaterial = useMemo(() => createSkinMaterial(SKIN), []);
   const lipMaterial = useMemo(() => createLipMaterial(), []);
@@ -100,23 +98,8 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
     () => new THREE.MeshStandardMaterial({ color: '#0c0b0a', roughness: 0.58, metalness: 0.12 }),
     [],
   );
-  const hairMaterial = useMemo(() => {
-    const material = new THREE.MeshPhysicalMaterial({
-      color: HAIR,
-      roughness: 0.78,
-      metalness: 0.04,
-      sheen: 0.85,
-      sheenColor: new THREE.Color('#7a7168'),
-      sheenRoughness: 0.42,
-      clearcoat: 0.12,
-      clearcoatRoughness: 0.38,
-      envMapIntensity: 0.8,
-    });
-    const cotton = getCottonTextures();
-    material.normalMap = withRepeat(cotton.normalMap, 5, 9);
-    material.normalScale = new THREE.Vector2(0.55, 0.55);
-    return material;
-  }, []);
+  const scalpMaterial = useMemo(() => createScalpMaterial(), []);
+  const strandMaterial = useMemo(() => createStrandMaterial(), []);
   const browMaterial = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
@@ -163,36 +146,14 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
   const smoothGaze = useRef({ x: 0, y: 0 });
   const saccade = useRef({ x: 0, y: 0, tx: 0, ty: 0, next: 1.6 });
 
-  // Hair strands: one instanced mesh, matrices written once.
-  const strandsRef = useRef<THREE.InstancedMesh>(null);
-  useLayoutEffect(() => {
-    const mesh = strandsRef.current;
-    if (!mesh) return;
-    const matrix = new THREE.Matrix4();
-    const quaternion = new THREE.Quaternion();
-    const position = new THREE.Vector3();
-    const scale = new THREE.Vector3();
-    const direction = new THREE.Vector3();
-
-    strands.forEach((strand, index) => {
-      quaternion.set(...strand.quaternion);
-      direction.set(0, 1, 0).applyQuaternion(quaternion);
-      position.set(...strand.position);
-      position.addScaledVector(direction, strand.scale[1] * 0.35);
-      scale.set(strand.scale[0], strand.scale[1], strand.scale[2]);
-      matrix.compose(position, quaternion, scale);
-      mesh.setMatrixAt(index, matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.computeBoundingSphere();
-  }, [strands]);
-
   useEffect(() => {
     return () => {
       headGeometry.dispose();
-      hairGeometry.dispose();
     };
-  }, [headGeometry, hairGeometry]);
+  }, [headGeometry]);
+
+  useEffect(() => () => scalpGeometry.dispose(), [scalpGeometry]);
+  useEffect(() => () => strandGeometry.dispose(), [strandGeometry]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -319,21 +280,13 @@ export default function Head({ motion, reducedMotion }: HeadProps) {
       {/* Skull and face — no self-shadowing, so the brow never blackens the eyes */}
       <mesh geometry={headGeometry} material={skinMaterial} castShadow />
 
-      {/* Hair shell */}
-      <mesh geometry={hairGeometry} material={hairMaterial} castShadow />
-      <instancedMesh
-        key={strands.length}
-        ref={strandsRef}
-        args={[undefined, undefined, strands.length]}
-        castShadow
-      >
-        <coneGeometry args={[1, 1, 5, 1]} />
-        <meshStandardMaterial color={HAIR} roughness={0.46} metalness={0.06} />
-      </instancedMesh>
+      {/* Hair: a soft-edged scalp layer under thousands of individual strands */}
+      <mesh geometry={scalpGeometry} material={scalpMaterial} castShadow />
+      <mesh geometry={strandGeometry} material={strandMaterial} />
 
-                  {/* Ears with inner concha detail */}
+      {/* Ears with inner concha detail */}
       {([-1, 1] as const).map((side) => (
-        <group key={`ear-${side}`} position={[side * 0.087, 0.001, -0.012]} rotation={[0, side * 0.5, side * 0.08]}>
+        <group key={`ear-${side}`} position={[side * 0.083, 0.001, -0.012]} rotation={[0, side * 0.5, side * 0.08]}>
           <mesh material={skinMaterial} scale={[0.0085, 0.023, 0.014]} castShadow receiveShadow>
             <sphereGeometry args={[1, 24, 18]} />
           </mesh>
