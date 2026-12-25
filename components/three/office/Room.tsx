@@ -12,8 +12,8 @@ import {
 } from '@/lib/three/materials';
 import { getCottonTextures, getLeatherTextures, getPrintTexture, getWoodTextures, seededRandom, withRepeat } from '@/lib/three/textures';
 
-const SLAT_COUNT = 28;
-const SLAT_START_X = -1.7;
+const SLAT_COUNT = 38;
+const SLAT_START_X = -2.2;
 const SLAT_PITCH = 0.11;
 
 export default function Room() {
@@ -106,8 +106,8 @@ export default function Room() {
     () =>
       new THREE.MeshStandardMaterial({
         color: '#0d141d',
-        emissive: new THREE.Color('#6f8cb5'),
-        emissiveIntensity: 0.52,
+        emissive: new THREE.Color('#7f9cc4'),
+        emissiveIntensity: 1.15,
         roughness: 0.9,
         metalness: 0,
       }),
@@ -145,7 +145,7 @@ export default function Room() {
       </mesh>
 
       {/* Acoustic slat wall: dark backing panel + beveled wood slats with shadow gaps */}
-      <RoundedBox args={[3.24, 2.34, 0.03]} radius={0.006} smoothness={2} position={[-0.2, 1.3, -1.73]} receiveShadow material={backingMaterial} />
+      <RoundedBox args={[4.24, 2.34, 0.03]} radius={0.006} smoothness={2} position={[-0.3, 1.3, -1.73]} receiveShadow material={backingMaterial} />
       <instancedMesh
         ref={slatRef}
         args={[slatGeometry, slatMaterial, SLAT_COUNT]}

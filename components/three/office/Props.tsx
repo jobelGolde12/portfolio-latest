@@ -152,11 +152,11 @@ export default function Props() {
   const lampShade = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: '#28231c',
-        roughness: 0.58,
-        metalness: 0.2,
+        color: '#221d17',
+        roughness: 0.62,
+        metalness: 0.15,
         emissive: new THREE.Color(LAMP_WARM),
-        emissiveIntensity: 0.26,
+        emissiveIntensity: 0.1,
         side: THREE.DoubleSide,
       }),
     [],

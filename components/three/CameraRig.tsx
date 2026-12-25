@@ -12,8 +12,8 @@ interface CameraRigProps {
   reducedMotion: boolean;
 }
 
-const DESKTOP_TARGET = new THREE.Vector3(0.02, 1.02, 0.12);
-const NARROW_TARGET = new THREE.Vector3(0.02, 0.92, 0.16);
+const DESKTOP_TARGET = new THREE.Vector3(0.05, 1.15, 0.16);
+const NARROW_TARGET = new THREE.Vector3(0.05, 1.12, 0.2);
 
 export default function CameraRig({ state, reducedMotion }: CameraRigProps) {
   const controls = useRef<OrbitControlsImpl>(null);
@@ -38,7 +38,7 @@ export default function CameraRig({ state, reducedMotion }: CameraRigProps) {
 
     const aspect = size.width / Math.max(1, size.height);
     const narrow = THREE.MathUtils.clamp(aspect / 1.55, 0.66, 1.08);
-    const baseDistance = 2.18 / Math.pow(narrow, 0.85);
+    const baseDistance = 2.2 / Math.pow(narrow, 0.85);
 
     if (!reducedMotion && introZoom.current > 1) {
       introZoom.current = THREE.MathUtils.damp(introZoom.current, 1, 1.5, dt);
@@ -70,12 +70,12 @@ export default function CameraRig({ state, reducedMotion }: CameraRigProps) {
       dampingFactor={0.055}
       rotateSpeed={0.5}
       zoomSpeed={0.6}
-      minDistance={1.6}
-      maxDistance={5.0}
-      minPolarAngle={1.05}
-      maxPolarAngle={1.58}
-      minAzimuthAngle={-0.62}
-      maxAzimuthAngle={0.58}
+      minDistance={1.35}
+      maxDistance={4.2}
+      minPolarAngle={1.16}
+      maxPolarAngle={1.52}
+      minAzimuthAngle={-0.66}
+      maxAzimuthAngle={0.72}
       target={[DESKTOP_TARGET.x, DESKTOP_TARGET.y, DESKTOP_TARGET.z]}
     />
   );

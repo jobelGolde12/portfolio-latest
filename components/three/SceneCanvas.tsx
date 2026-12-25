@@ -38,10 +38,12 @@ export default function SceneCanvas({ reducedMotion }: { reducedMotion: boolean 
         shadows
         dpr={[1, 2]}
         gl={{ antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false }}
-        camera={{ position: [1.3, 1.42, 2.55], fov: 32, near: 0.08, far: 32 }}
+        camera={{ position: [0.74, 1.56, 2.2], fov: 30, near: 0.08, far: 32 }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping;
-          gl.toneMappingExposure = 1.05;
+          gl.toneMappingExposure = 1.06;
+          // three r188 dropped PCFSoftShadowMap; PCF + soft contact shadows are the
+          // available soft-shadow combination.
           gl.shadowMap.type = THREE.PCFShadowMap;
         }}
       >

@@ -53,11 +53,20 @@ export default function Scene({ reducedMotion }: SceneProps) {
       {/* ── Fill: subtle cool fill from camera-right ───────────────────── */}
       <directionalLight position={[2.6, 2.0, 2.4]} intensity={0.42} color="#c4d4ee" />
 
+      {/* ── Eye light: soft neutral front fill so the face reads in the dark ── */}
+      <pointLight position={[0.5, 1.55, 1.6]} intensity={0.75} distance={2.8} decay={2} color="#ffe4cd" />
+
       {/* ── Rim: cool separation light from behind-right ───────────────── */}
       <directionalLight position={[1.5, 2.4, -2.6]} intensity={1.9} color="#a9c4ff" />
 
       {/* ── Window light from the left wall ────────────────────────────── */}
-      <directionalLight position={[-2.4, 1.9, 0.8]} intensity={0.5} color="#9db8e8" />
+      <directionalLight position={[-2.4, 1.9, 0.8]} intensity={0.62} color="#9db8e8" />
+
+      {/* ── Bounce: warm floor/desk bounce into the left shadow side ────── */}
+      <pointLight position={[-1.05, 0.42, 1.05]} intensity={0.5} distance={3.2} decay={2} color="#b98354" />
+      {/* ── Wall wash so the slat wall does not fall into a black void ─── */}
+      <pointLight position={[-1.75, 1.75, -1.15]} intensity={0.7} distance={3.4} decay={2} color="#e0b183" />
+      <pointLight position={[-2.2, 1.5, 0.1]} intensity={0.5} distance={3.2} decay={2} color="#8aa4cc" />
 
       {/* ── Environment for reflections (no remote HDRI) ───────────────── */}
       <Environment resolution={profile.envResolution} frames={1} environmentIntensity={0.55}>

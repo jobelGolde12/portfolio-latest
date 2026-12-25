@@ -9,7 +9,7 @@ import { createDarkSteelMaterial, createLeatherMaterial, createWoodMaterial } fr
  * Desk group sits at world z = 0.62. Top surface is at world y = 0.758.
  */
 export default function Desk() {
-  const topMaterial = useMemo(() => createWoodMaterial('#ded8d2', [2.2, 0.95], 0.2), []);
+  const topMaterial = useMemo(() => createWoodMaterial('#cbc6c0', [2.2, 0.95], 0.06), []);
   const steelMaterial = useMemo(() => createDarkSteelMaterial('#1b1c1f'), []);
   const matMaterial = useMemo(() => createLeatherMaterial('#151515'), []);
 
