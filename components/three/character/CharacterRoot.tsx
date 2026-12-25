@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useMemo } from 'react';
+import { Component, Suspense, useMemo, type ReactNode } from 'react';
 import Character from './Character';
 import CharacterModel from './CharacterModel';
 import type { CharacterMotion, CharacterState } from '@/lib/character/store';
@@ -11,28 +11,51 @@ interface CharacterRootProps {
   reducedMotion: boolean;
 }
 
+interface BoundaryProps {
+  children: ReactNode;
+  fallback: ReactNode;
+}
+
+/** Keeps the scene usable when the external GLB is missing or broken. */
+class ModelBoundary extends Component<BoundaryProps, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    console.warn('Character model failed to load; using the procedural character.', error);
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
 /**
  * Character entry point for the scene.
  *
- * By default the portfolio keeps its procedural character so that animation,
- * IK and interactions keep working. Setting NEXT_PUBLIC_CHARACTER_MODEL_URL
- * (or placing a file at public/models/character.glb and pointing the env var
- * at it) swaps in an externally authored digital human that follows the asset
- * contract in docs/avatar/asset-pipeline.md.
+ * The procedural character is the default. A production digital human is used
+ * when `NEXT_PUBLIC_CHARACTER_MODEL_URL` is set (for example
+ * `/models/character.glb`). The asset contract is documented in
+ * `docs/avatar/asset-pipeline.md`.
+ *
+ * The URL is read from the environment rather than probed, so a missing asset
+ * never costs a 404 request or a console error.
  */
 export default function CharacterRoot({ motion, state, reducedMotion }: CharacterRootProps) {
-  const modelUrl = useMemo(
-    () => process.env.NEXT_PUBLIC_CHARACTER_MODEL_URL || '',
-    [],
-  );
+  const url = useMemo(() => process.env.NEXT_PUBLIC_CHARACTER_MODEL_URL ?? '', []);
 
-  if (!modelUrl) {
-    return <Character motion={motion} state={state} reducedMotion={reducedMotion} />;
-  }
+  const procedural = <Character motion={motion} state={state} reducedMotion={reducedMotion} />;
+
+  if (!url) return procedural;
 
   return (
-    <Suspense fallback={<Character motion={motion} state={state} reducedMotion={reducedMotion} />}>
-      <CharacterModel url={modelUrl} reducedMotion={reducedMotion} />
-    </Suspense>
+    <ModelBoundary fallback={procedural}>
+      <Suspense fallback={procedural}>
+        <CharacterModel url={url} state={state} reducedMotion={reducedMotion} />
+      </Suspense>
+    </ModelBoundary>
   );
 }
