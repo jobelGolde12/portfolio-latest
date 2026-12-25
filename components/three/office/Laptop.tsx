@@ -36,6 +36,18 @@ export default function Laptop({
     [],
   );
   const rubberMaterial = useMemo(() => createPlasticMaterial('#0b0b0c', 0.85), []);
+  const lidEdgeMaterial = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: '#7f858d',
+        roughness: 0.42,
+        metalness: 0.85,
+        clearcoat: 0.2,
+        clearcoatRoughness: 0.3,
+        envMapIntensity: 0.9,
+      }),
+    [],
+  );
 
   const screenTexture = useMemo(() => {
     const base = getScreenTexture().clone();
@@ -168,10 +180,17 @@ export default function Laptop({
         <cylinderGeometry args={[0.0075, 0.0075, 0.3, 18]} />
       </mesh>
 
+      {/* Hinge barrel end caps */}
+      {([-0.148, 0.148] as const).map((x) => (
+        <mesh key={`hinge-cap-${x}`} position={[x, 0.014, 0.104]} rotation={[0, 0, Math.PI / 2]} material={rubberMaterial}>
+          <cylinderGeometry args={[0.0082, 0.0082, 0.004, 16]} />
+        </mesh>
+      ))}
+
       {/* Lid: tilted back 17°, screen faces the user (-z) */}
       <group position={[0, 0.016, 0.104]} rotation={[0.3, 0, 0]}>
         <RoundedBox
-          args={[0.34, 0.225, 0.007]}
+          args={[0.34, 0.225, 0.0065]}
           radius={0.005}
           smoothness={4}
           position={[0, 0.1125, 0]}
@@ -179,6 +198,10 @@ export default function Laptop({
           receiveShadow
           material={aluminium}
         />
+        {/* Lid edge highlight line, so the thin edge catches light */}
+        <mesh position={[0, 0.1125, 0.0038]} material={lidEdgeMaterial}>
+          <boxGeometry args={[0.334, 0.219, 0.0006]} />
+        </mesh>
         {/* Screen bezel / glass edge */}
         <RoundedBox
           args={[0.326, 0.207, 0.002]}

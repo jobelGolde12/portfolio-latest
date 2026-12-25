@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { LAMP_WARM } from '@/lib/character/palette';
 import { createDarkSteelMaterial, createPlasticMaterial } from '@/lib/three/materials';
 import { useQuality } from '@/lib/three/quality';
-import { seededRandom } from '@/lib/three/textures';
+import { getCottonTextures, seededRandom, withRepeat } from '@/lib/three/textures';
 
 /* ── small helpers ───────────────────────────────────────────────────────── */
 
@@ -148,16 +148,34 @@ export default function Props() {
     [],
   );
 
-  /* Desk lamp */
-  const lampShade = useMemo(
+  /* Desk lamp: fabric shade outside, warm reflector inside */
+  const lampShade = useMemo(() => {
+    const material = new THREE.MeshPhysicalMaterial({
+      color: '#2a241d',
+      roughness: 0.78,
+      metalness: 0.06,
+      clearcoat: 0.08,
+      clearcoatRoughness: 0.6,
+      // A lit shade glows faintly from the inside; keep it warm, not white.
+      emissive: new THREE.Color(LAMP_WARM),
+      emissiveIntensity: 0.16,
+      side: THREE.DoubleSide,
+      envMapIntensity: 0.5,
+    });
+    const cotton = getCottonTextures();
+    material.normalMap = withRepeat(cotton.normalMap, 6, 3);
+    material.normalScale = new THREE.Vector2(0.4, 0.4);
+    return material;
+  }, []);
+  const lampReflector = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: '#221d17',
-        roughness: 0.62,
-        metalness: 0.15,
-        emissive: new THREE.Color(LAMP_WARM),
-        emissiveIntensity: 0.1,
-        side: THREE.DoubleSide,
+        color: '#f4e3c8',
+        roughness: 0.55,
+        metalness: 0,
+        emissive: new THREE.Color('#ffdcb0'),
+        emissiveIntensity: 0.55,
+        side: THREE.BackSide,
       }),
     [],
   );
@@ -181,6 +199,10 @@ export default function Props() {
     () => new THREE.MeshStandardMaterial({ color: '#1c140e', roughness: 1, metalness: 0 }),
     [],
   );
+  const stoneMaterial = useMemo(
+    () => new THREE.MeshStandardMaterial({ color: '#4a4741', roughness: 0.92, metalness: 0 }),
+    [],
+  );
   const stemMaterial = useMemo(
     () => new THREE.MeshStandardMaterial({ color: '#3c3a22', roughness: 0.85, metalness: 0 }),
     [],
@@ -201,6 +223,16 @@ export default function Props() {
       }),
     [],
   );
+  const lampCable = useMemo(
+    () =>
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.02, 0.01, 0.03),
+        new THREE.Vector3(0.16, 0.006, 0.12),
+        new THREE.Vector3(0.3, 0.005, 0.2),
+        new THREE.Vector3(0.42, 0.004, 0.35),
+      ]),
+    [],
+  );
   const leafGeometry = useMemo(() => createLeafGeometry(), []);
   const leafCount = profile.leafCount;
   const leafData = useMemo(() => {
@@ -217,10 +249,12 @@ export default function Props() {
       const quat = new THREE.Quaternion().setFromEuler(
         new THREE.Euler(tilt, angle, roll, 'YXZ'),
       );
+      // Non-uniform width so leaves are not one stamped shape.
+      const width = scale * (0.78 + random() * 0.5);
       specs.push({
         pos: new THREE.Vector3(Math.cos(angle) * radius, height, Math.sin(angle) * radius),
         quat,
-        scale: new THREE.Vector3(scale, scale, scale),
+        scale: new THREE.Vector3(width, scale * (0.9 + random() * 0.25), width),
         phase: random() * Math.PI * 2,
       });
     }
@@ -355,20 +389,30 @@ export default function Props() {
         <mesh position={[-0.155, 0.41, -0.085]} material={steel}>
           <sphereGeometry args={[0.012, 16, 12]} />
         </mesh>
-        {/* Shade */}
+        {/* Shade: outer fabric cone with a rim, inner reflector, bulb */}
         <group position={[-0.155, 0.355, -0.085]} rotation={[-0.22, 0.3, 0]}>
           <mesh castShadow material={lampShade}>
-            <cylinderGeometry args={[0.038, 0.082, 0.11, 32, 1, true]} />
+            <cylinderGeometry args={[0.04, 0.082, 0.115, 36, 1, true]} />
           </mesh>
-          <mesh position={[0, 0.052, 0]}>
-            <cylinderGeometry args={[0.036, 0.036, 0.004, 24]} />
-            <meshStandardMaterial color="#181512" roughness={0.5} metalness={0.4} />
+          <mesh material={lampReflector} position={[-0.001, 0.001, 0]}> 
+            <cylinderGeometry args={[0.0385, 0.0795, 0.113, 36, 1, true]} />
           </mesh>
-          <mesh position={[0, 0.012, 0]} material={bulbMaterial}>
-            <sphereGeometry args={[0.017, 18, 14]} />
+          {/* Bottom rim so the shade edge is not paper-thin */}
+          <mesh position={[0, -0.0575, 0]} rotation={[Math.PI / 2, 0, 0]} material={steel}>
+            <torusGeometry args={[0.081, 0.0035, 8, 36]} />
+          </mesh>
+          <mesh position={[0, 0.055, 0]} material={steel}>
+            <cylinderGeometry args={[0.038, 0.038, 0.006, 24]} />
+          </mesh>
+          <mesh position={[0, 0.01, 0]} material={bulbMaterial}>
+            <sphereGeometry args={[0.016, 18, 14]} />
           </mesh>
         </group>
-        <pointLight position={[-0.155, 0.315, -0.085]} intensity={1.35} distance={3.4} decay={2} color={LAMP_WARM} />
+        <pointLight position={[-0.155, 0.3, -0.085]} intensity={1.15} distance={3.2} decay={2} color={LAMP_WARM} />
+        {/* Cable from the base to the desk edge */}
+        <mesh castShadow material={blackPlastic}>
+          <tubeGeometry args={[lampCable, 20, 0.0032, 6, false]} />
+        </mesh>
       </group>
 
       {/* ── Floor plant ────────────────────────────────────────────────── */}
@@ -379,9 +423,25 @@ export default function Props() {
         <mesh position={[0, 0.322, 0]} rotation={[Math.PI / 2, 0, 0]} material={potMaterial}>
           <torusGeometry args={[0.163, 0.012, 10, 36]} />
         </mesh>
-        <mesh position={[0, 0.318, 0]} rotation={[-Math.PI / 2, 0, 0]} material={soilMaterial}>
-          <circleGeometry args={[0.152, 28]} />
+        <mesh position={[0, 0.3, 0]} scale={[1, 0.16, 1]} material={soilMaterial}>
+          <sphereGeometry args={[0.152, 24, 16]} />
         </mesh>
+        {/* A few stones on the soil surface */}
+        {Array.from({ length: 7 }, (_, index) => {
+          const angle = index * 2.1;
+          const radius = 0.03 + (index % 3) * 0.03;
+          return (
+            <mesh
+              key={`stone-${index}`}
+              position={[Math.cos(angle) * radius, 0.315 + (index % 2) * 0.004, Math.sin(angle) * radius]}
+              scale={[0.012 + (index % 3) * 0.004, 0.007, 0.011]}
+              material={stoneMaterial}
+              castShadow
+            >
+              <sphereGeometry args={[1, 10, 8]} />
+            </mesh>
+          );
+        })}
         <Rod from={[0.02, 0.31, 0]} to={[0.08, 0.78, 0.02]} radius={0.007} material={stemMaterial} castShadow />
         <Rod from={[-0.03, 0.31, 0.02]} to={[-0.12, 0.7, -0.03]} radius={0.006} material={stemMaterial} castShadow />
         <Rod from={[0.0, 0.31, -0.04]} to={[-0.01, 0.66, -0.11]} radius={0.006} material={stemMaterial} castShadow />
